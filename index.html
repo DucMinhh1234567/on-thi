@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ôn thi cuối kỳ</title>
+<meta name="description" content="Ôn tập Big Data (trắc nghiệm, tự luận) và IoT (bộ nhà làm, bộ external).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2300818a'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#eef2f2; --surface:#ffffff; --surface-2:#f5f8f8; --line:#d5dfe0; --fg:#14262a; --muted:#5b7074;
+  --accent:#00818a; --accent-ink:#ffffff; --accent-soft:#dbeff0;
+  --font-ui:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1719; --surface:#152225; --surface-2:#1a2a2e; --line:#2a3e42; --fg:#e3eeef; --muted:#93a9ad;
+  --accent:#2bb5bd; --accent-ink:#06191b; --accent-soft:#163c40; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0e1719; --surface:#152225; --surface-2:#1a2a2e; --line:#2a3e42; --fg:#e3eeef; --muted:#93a9ad;
+  --accent:#2bb5bd; --accent-ink:#06191b; --accent-soft:#163c40; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;
+  display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{flex:none;background:var(--surface);border-bottom:1px solid var(--line);
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));
+  padding-top:max(8px,env(safe-area-inset-top,0px));
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.01em;white-space:nowrap;margin-right:4px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo i svg{width:16px;height:16px}
+
+.subjects{display:flex;gap:4px}
+.subjects button{border:0;background:none;padding:7px 14px;border-radius:9px;font-weight:700;font-size:15px;color:var(--muted)}
+.subjects button:hover{color:var(--fg);background:var(--surface-2)}
+.subjects button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+
+.modes{display:flex;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;margin-left:auto}
+.modes button{border:0;background:none;padding:5px 14px;border-radius:7px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
+.modes button:hover{color:var(--fg)}
+.modes button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.frames{flex:1;min-height:0;position:relative}
+.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.frames iframe[hidden]{display:none}
+
+@media (max-width:640px){
+  .top{gap:6px 10px}
+  .logo span{display:none}
+  .subjects button{padding:6px 11px}
+  .modes{margin-left:0;width:100%}
+  .modes button{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></i><span>Ôn thi cuối kỳ</span></div>
+  <div class="subjects" role="tablist" aria-label="Môn học" id="subjects"></div>
+  <div class="modes" role="tablist" aria-label="Bộ đề" id="modes"></div>
+</div>
+<main class="frames" id="frames"></main>
+
+<script>
+const SUBJECTS = [
+  {id:"bigdata", label:"Big Data", modes:[
+    {id:"trac-nghiem", label:"Trắc nghiệm", src:"bigdata/trac-nghiem.html"},
+    {id:"tu-luan",     label:"Tự luận",     src:"bigdata/tu-luan.html"}]},
+  {id:"iot", label:"IoT", modes:[
+    {id:"nha-lam",  label:"Nhà làm",  src:"iot/nha-lam.html"},
+    {id:"external", label:"External", src:"iot/external.html"}]}
+];
+const $ = id => document.getElementById(id);
+const frames = {};                 // src -> iframe (created on first visit, kept alive so progress & scroll survive tab switches)
+const lastMode = {};               // subject -> last mode id
+try{ Object.assign(lastMode, JSON.parse(localStorage.getItem("hub-last-mode")||"{}")); }catch(e){}
+
+function parse(){
+  const [s,m] = location.hash.replace(/^#\/?/,"").split("/");
+  const subj = SUBJECTS.find(x=>x.id===s) || SUBJECTS[0];
+  const mode = subj.modes.find(x=>x.id===m) || subj.modes.find(x=>x.id===lastMode[subj.id]) || subj.modes[0];
+  return {subj, mode};
+}
+function show(){
+  const {subj, mode} = parse();
+  const want = "#" + subj.id + "/" + mode.id;
+  if(location.hash !== want) history.replaceState(null, "", want);
+  lastMode[subj.id] = mode.id;
+  try{ localStorage.setItem("hub-last-mode", JSON.stringify(lastMode)); }catch(e){}
+
+  $("subjects").innerHTML = SUBJECTS.map(s=>`<button type="button" role="tab" aria-selected="${s===subj}" data-s="${s.id}">${s.label}</button>`).join("");
+  $("modes").innerHTML = subj.modes.map(m=>`<button type="button" role="tab" aria-selected="${m===mode}" data-m="${m.id}">${m.label}</button>`).join("");
+  $("subjects").querySelectorAll("button").forEach(b=>b.onclick=()=>{ location.hash = b.dataset.s + "/" + (lastMode[b.dataset.s] || ""); });
+  $("modes").querySelectorAll("button").forEach(b=>b.onclick=()=>{ location.hash = subj.id + "/" + b.dataset.m; });
+
+  if(!frames[mode.src]){
+    const f = document.createElement("iframe");
+    f.src = mode.src; f.title = subj.label + " · " + mode.label;
+    $("frames").appendChild(f); frames[mode.src] = f;
+  }
+  for(const src in frames) frames[src].hidden = src !== mode.src;
+  document.title = subj.label + " · " + mode.label + " — Ôn thi cuối kỳ";
+}
+window.addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>

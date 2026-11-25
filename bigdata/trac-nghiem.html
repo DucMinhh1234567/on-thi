@@ -1,0 +1,1502 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ôn tập Big Data</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky header with progress; question panel + navigator grid (stacks on phone). Arduino-teal on cool board-grey. */
+:root{
+  --bg:#eef2f2; --surface:#ffffff; --surface-2:#f5f8f8; --line:#d5dfe0; --fg:#14262a; --muted:#5b7074;
+  --accent:#00818a; --accent-ink:#ffffff; --accent-soft:#dbeff0;
+  --ok:#1f8a4c; --ok-soft:#e1f4e8; --bad:#c2410c; --bad-soft:#fdeae0; --warn:#a16207;
+  --font-ui:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1719; --surface:#152225; --surface-2:#1a2a2e; --line:#2a3e42; --fg:#e3eeef; --muted:#93a9ad;
+  --accent:#2bb5bd; --accent-ink:#06191b; --accent-soft:#163c40;
+  --ok:#4ccb7f; --ok-soft:#163626; --bad:#f08a5d; --bad-soft:#3d2219; --warn:#e2b04a; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0e1719; --surface:#152225; --surface-2:#1a2a2e; --line:#2a3e42; --fg:#e3eeef; --muted:#93a9ad;
+  --accent:#2bb5bd; --accent-ink:#06191b; --accent-soft:#163c40;
+  --ok:#4ccb7f; --ok-soft:#163626; --bad:#f08a5d; --bad-soft:#3d2219; --warn:#e2b04a; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand small{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.brand h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.stats{display:flex;gap:16px;margin-left:auto;font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column;align-items:flex-end}
+.stat b{font-size:17px;font-weight:700}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)}
+.bar{height:4px;background:var(--line);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width .3s}
+
+main{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)} aside{order:2}}
+
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;min-width:0}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.qnum{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+.topic{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.flag{margin-left:auto;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--muted)}
+.flag[aria-pressed="true"]{color:var(--warn);border-color:var(--warn)}
+.qtext{font-size:18px;font-weight:600;line-height:1.5;margin:0 0 18px;text-wrap:pretty}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:var(--surface-2);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt:disabled{cursor:default}
+.opt .key{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-family:var(--font-mono);font-weight:600;font-size:13px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.opt .txt{min-width:0;padding-top:2px;overflow-wrap:anywhere}
+.opt.code .txt{font-family:var(--font-mono);font-size:14px}
+.opt .mark{margin-left:auto;flex:none;font-weight:700;padding-top:2px}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .key{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .key{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+
+.explain{margin-top:16px;border-radius:10px;padding:14px 16px;border:1px solid var(--line);background:var(--surface-2);font-size:14.5px}
+.explain .verdict{font-weight:700;margin-bottom:4px}
+.explain.ok .verdict{color:var(--ok)} .explain.bad .verdict{color:var(--bad)}
+.explain code{font-family:var(--font-mono);font-size:13px;background:var(--surface);border:1px solid var(--line);padding:0 5px;border-radius:5px}
+.explain-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lang{display:flex;gap:6px}
+.lang .btn{flex:1;text-align:center;padding:7px 10px}
+.lang.mini{flex:none}
+.lang.mini .btn{flex:none;padding:3px 8px;font-size:12px;font-weight:700}
+.lang .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.src{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.src b{color:var(--fg);font-weight:600}
+.src.quote{border-top:none;margin-top:4px;padding-top:0;font-style:italic}
+
+.note{margin-top:8px;font-size:13px;color:var(--warn)}
+
+.nav{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 16px;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.nav .grow{flex:1}
+.hint{margin-top:14px;font-size:12px;color:var(--muted)}
+.hint kbd{font-family:var(--font-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface)}
+@media (max-width:600px){.hint{display:none}.qcard{padding:16px}.qtext{font-size:16.5px}}
+
+aside{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 92px)}
+@media (max-width:860px){aside{position:static}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.panel h2{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+.cell{aspect-ratio:1;max-width:100%;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--font-mono);font-size:12px;font-weight:600;position:relative;font-variant-numeric:tabular-nums}
+.cell.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.cell.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.cell.cur{outline:2px solid var(--accent);outline-offset:1px}
+.cell.flagged::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid var(--line);background:var(--surface-2)}
+.legend i.ok{background:var(--ok);border-color:var(--ok)} .legend i.bad{background:var(--bad);border-color:var(--bad)}
+.legend i.fl{border-radius:50%;background:var(--warn);border-color:var(--warn)}
+.tools{display:flex;flex-direction:column;gap:8px}
+.tools .btn{width:100%;text-align:left;font-weight:500}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+
+.result{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px 22px;text-align:center}
+.result .big{font-size:52px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1.1}
+.result p{color:var(--muted);margin:8px 0 18px}
+.result .nav{justify-content:center}
+.ring{width:140px;height:140px;margin:0 auto 10px;display:block}
+
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="hwrap">
+    <div class="brand"><small>Ôn tập trắc nghiệm · 80 câu</small><h1>Ôn tập Big Data</h1></div>
+    <div class="stats">
+      <div class="stat"><b id="sDone">0/80</b><span>Đã làm</span></div>
+      <div class="stat ok"><b id="sOk">0</b><span>Đúng</span></div>
+      <div class="stat bad"><b id="sBad">0</b><span>Sai</span></div>
+    </div>
+  </div>
+  <div class="bar"><i id="bar" style="width:0"></i></div>
+</header>
+
+<main>
+  <section id="stage"></section>
+  <aside>
+    <div class="panel">
+      <h2>Bảng câu hỏi</h2>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><i></i>Chưa làm</span><span><i class="ok"></i>Đúng</span><span><i class="bad"></i>Sai</span><span><i class="fl"></i>Đặt cờ</span></div>
+    </div>
+    <div class="panel tools">
+      <h2>Tùy chọn</h2>
+      <div class="lang" role="group" aria-label="Ngôn ngữ giải thích">
+        <button class="btn" id="langVi" type="button" aria-pressed="true">Tiếng Việt</button>
+        <button class="btn" id="langEn" type="button" aria-pressed="false">English</button>
+      </div>
+      <label class="toggle" for="optShuffle">Trộn thứ tự đáp án <input type="checkbox" id="optShuffle"></label>
+      <button class="btn" id="btnShuffleQ" type="button">Trộn thứ tự câu hỏi</button>
+      <button class="btn" id="btnRetryWrong" type="button">Làm lại các câu sai</button>
+      <button class="btn" id="btnFlagged" type="button">Chỉ ôn các câu đã đặt cờ</button>
+      <div id="resetBox"><button class="btn" id="btnReset" type="button">Làm lại từ đầu</button></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const Q = [
+ {
+  "tp": "Data mart",
+  "t": "What is a major benefit of using a data mart in an organization?",
+  "o": [
+   "It reduces the cost of cloud subscriptions",
+   "It eliminates the need for data warehouses",
+   "It automatically generates business intelligence reports",
+   "It allows faster access to relevant data for specific teams or functions"
+  ],
+  "a": 3,
+  "e": "Data mart là kho nhỏ, hướng tới một phòng ban. Giáo trình nêu lý do dùng data mart: truy cập dữ liệu hay dùng dễ hơn, thời gian phản hồi của người dùng cuối tốt hơn, và dữ liệu được đặt gần nơi dùng nên tăng hiệu năng. Data mart không thay kho dữ liệu, cũng không tự sinh báo cáo BI.",
+  "en": "A data mart is a small store aimed at one department. The book lists why organizations use one: frequent data is easier to reach, end-user response time improves, and data stored closer to its users performs better. A data mart does not replace the warehouse and does not generate BI reports by itself.",
+  "pg": "Unit 03, 41",
+  "qt": "Improved end user response time."
+ },
+ {
+  "tp": "Hadoop",
+  "t": "Why is Hadoop considered cost-effective compared to traditional systems?",
+  "o": [
+   "It uses open-source software and commodity hardware for large-scale storage",
+   "It replaces all existing IT infrastructure with specialized supercomputers",
+   "It eliminates the need for human involvement in data management entirely",
+   "It requires high licensing fees but provides faster installation services"
+  ],
+  "a": 0,
+  "e": "Hadoop là framework mã nguồn mở, không mất phí bản quyền. HDFS chạy trên phần cứng thông thường (commodity hardware) giá rẻ và vẫn chịu lỗi nhờ nhân bản. Đó là lý do chi phí thấp hơn hệ quản trị cơ sở dữ liệu quan hệ truyền thống.",
+  "en": "Hadoop is an open-source framework, so there is no license fee. HDFS runs on inexpensive commodity hardware and stays fault-tolerant through replication. That is why it costs less than a traditional relational database system.",
+  "pg": "Unit 05, 89",
+  "qt": "…open-source framework is free and uses commodity hardware to store large quantities of data."
+ },
+ {
+  "tp": "Định dạng dữ liệu",
+  "t": "What is an example of an early text-based data format widely used for exchanging information between systems?",
+  "o": [
+   "JSON",
+   "XML",
+   "CSV",
+   "PNG"
+  ],
+  "a": 2,
+  "e": "CSV (comma-separated values) là tệp văn bản phẳng, các trường cách nhau bằng dấu phẩy, dùng từ sớm để trao đổi dữ liệu giữa hệ thống. Giáo trình nhắc CSV cùng XML và flat file như định dạng trao đổi (ví dụ JAQL). JSON và XML là định dạng có cấu trúc ra sau; PNG là ảnh nhị phân, không phải định dạng văn bản.",
+  "en": "CSV is plain text with fields separated by commas, an early format for moving data between systems. The book names JSON and XML as standard exchange formats (p. 38) and later lists CSV together with XML and flat files (p. 95). JSON and XML are structured markup; PNG is a binary image, not a text exchange format.",
+  "pg": "Unit 03, 38; Unit 05, 95",
+  "qt": "…comma-separated values (CSV) data and flat files."
+ },
+ {
+  "tp": "HDFS",
+  "t": "Which responsibility belongs to the NameNode in HDFS?",
+  "o": [
+   "Performing data replication across racks automatically",
+   "Storing all user data blocks for fault tolerance and recovery",
+   "Serving read and write requests directly to file system clients",
+   "Managing namespace operations like open, close, and rename"
+  ],
+  "a": 3,
+  "e": "NameNode là master: quản lý namespace và thực hiện mở, đóng, đổi tên file/thư mục, đồng thời ánh xạ block tới DataNode. DataNode mới là nơi lưu block và phục vụ đọc/ghi của client. Việc tạo, xóa, nhân bản block do DataNode làm khi NameNode ra lệnh.",
+  "en": "The NameNode is the master. It manages the namespace and performs open, close, and rename on files and directories, and it maps blocks to DataNodes. DataNodes store the blocks and serve client reads and writes. They create, delete, and replicate blocks only when the NameNode tells them to.",
+  "pg": "Unit 06, 128",
+  "qt": "…namespace operations like opening, closing, and renaming files and directories."
+ },
+ {
+  "tp": "YARN",
+  "t": "Which of the following is the primary role of YARN in Hadoop’s architecture?",
+  "o": [
+   "It provides an interface for users to submit queries written in SQL-like syntax",
+   "It functions as a global resource manager for scheduling and monitoring jobs",
+   "It ensures metadata about files is replicated across multiple racks securely",
+   "It executes MapReduce logic by distributing code fragments to each DataNode"
+  ],
+  "a": 1,
+  "e": "YARN (Yet Another Resource Negotiator) là lớp lập lịch job và quản lý tài nguyên cụm. ResourceManager trên master quyết định tài nguyên cho từng ứng dụng. Câu lệnh dạng SQL là việc của Hive/Pig; metadata file thuộc NameNode; thực thi map/reduce nằm trong container, không phải vai trò chính của YARN.",
+  "en": "YARN (Yet Another Resource Negotiator) schedules jobs and manages cluster resources. The ResourceManager on the master decides what each application receives. SQL-like queries belong to Hive or Pig, file metadata belongs to the NameNode, and map/reduce code runs inside containers.",
+  "pg": "Unit 05, 88",
+  "qt": "YARN stands for yet another Resource Negotiator."
+ },
+ {
+  "tp": "MRUnit",
+  "t": "What core testing pain point in MapReduce does MRUnit directly reduce?",
+  "o": [
+   "Absence of mock objects for MiniDFSCluster and job configuration APIs",
+   "Long local-mode job setup that reads from disk before each test execution",
+   "Lack of Java support for parameterized tests across reducer input collections",
+   "Inability to compile mapper classes without a running HDFS NameNode process"
+  ],
+  "a": 1,
+  "e": "Trước MRUnit, test local mode đơn giản nhất cũng phải đọc đĩa và mất vài giây để dựng job. MRUnit bỏ phần lớn framework Hadoop, chỉ gọi map/reduce trong bộ nhớ, nên hết phải chờ job local mode đọc đĩa trước mỗi lần chạy.",
+  "en": "Before MRUnit, even the simplest local-mode test had to read from disk and took several seconds to set up. MRUnit drops most of the Hadoop framework and calls map/reduce in memory, so that long local-mode setup goes away.",
+  "pg": "Unit 10, 188",
+  "qt": "…local mode would have to read from the disk and take several seconds each to set up and run."
+ },
+ {
+  "tp": "Data mart",
+  "t": "Which of the following best describes a data mart?",
+  "o": [
+   "A subset of a data warehouse focused on a specific business area or department",
+   "A real-time transaction processing system",
+   "A cloud-based storage system for all organizational data",
+   "A tool used to clean and preprocess raw data"
+  ],
+  "a": 0,
+  "e": "Giáo trình định nghĩa data mart là tập con của data warehouse, thiết kế cho một phòng ban hoặc một mục đích nghiệp vụ (ví dụ kinh doanh). Đó không phải hệ OLTP, không phải kho toàn bộ dữ liệu tổ chức, cũng không phải công cụ làm sạch dữ liệu.",
+  "en": "The book defines a data mart as a subset of a data warehouse, built for one department or one business purpose, such as sales. It is not an OLTP system, not a store of all organizational data, and not a data-cleaning tool.",
+  "pg": "Unit 03, 40",
+  "qt": "A data mart is a subset of a data warehouse oriented to a specific business line."
+ },
+ {
+  "tp": "Data mart",
+  "t": "Which type of data mart is built directly from a data warehouse?",
+  "o": [
+   "Independent data mart",
+   "Virtual data mart",
+   "Dependent data mart",
+   "Centralized data mart"
+  ],
+  "a": 2,
+  "e": "Dependent data mart được xây bằng cách rút dữ liệu từ data warehouse trung tâm đã có, nên nguồn là một kho duy nhất. Independent data mart lấy từ hệ vận hành hoặc nguồn ngoài. Hybrid trộn thêm nguồn khác ngoài kho. Giáo trình không xếp “centralized” hay “virtual” thành một loại data mart.",
+  "en": "A dependent data mart is built by drawing data from a central data warehouse that already exists, so there is a single source. An independent data mart is drawn from operational or external sources. A hybrid mart mixes in sources other than the warehouse. The book does not list “centralized” or “virtual” as data-mart types.",
+  "pg": "Unit 03, 41",
+  "qt": "Dependent data mart In this the data mart is built by drawing data from central data warehouse that already exists."
+ },
+ {
+  "tp": "HDFS",
+  "t": "What determines where a file’s blocks are stored within HDFS?",
+  "o": [
+   "The block scheduling handled by MapReduce jobs only",
+   "The mapping decisions made by the NameNode component",
+   "The location preference set by individual client machines",
+   "The replication script configured in core-site.xml files"
+  ],
+  "a": 1,
+  "e": "NameNode quyết định ánh xạ block tới DataNode và biết block nằm ở đâu. Client hỏi NameNode để biết danh sách DataNode, không tự chọn chỗ lưu. MapReduce chỉ ưu tiên chạy task gần dữ liệu; vị trí block không do core-site.xml đặt từng file.",
+  "en": "The NameNode decides which DataNode holds each block and knows where blocks live. The client asks the NameNode for that list. MapReduce only prefers to run a task near the data; block placement is not set per file in core-site.xml.",
+  "pg": "Unit 06, 128",
+  "qt": "…determines the mapping of blocks to DataNodes."
+ },
+ {
+  "tp": "HDFS",
+  "t": "Which role do DataNodes play in HDFS architecture?",
+  "o": [
+   "Monitoring replication factor and enforcing namespace edits",
+   "Coordinating block mapping across the cluster namespace",
+   "Executing metadata updates such as directory renaming",
+   "Handling storage and processing client read/write requests"
+  ],
+  "a": 3,
+  "e": "DataNode là slave: lưu dữ liệu thật và phục vụ yêu cầu đọc/ghi của client. DataNode cũng tạo, xóa, nhân bản block khi NameNode yêu cầu. Đổi tên thư mục, quản lý namespace và bản đồ block là việc của NameNode.",
+  "en": "A DataNode is a slave: it stores the real data and serves client read and write requests. It also creates, deletes, and replicates blocks when the NameNode instructs it. Renaming directories, the namespace, and the block map belong to the NameNode.",
+  "pg": "Unit 06, 128",
+  "qt": "…serving read and write requests from the file systems clients."
+ },
+ {
+  "tp": "MapReduce",
+  "t": "What is the main purpose of the partitioner between map and reduce stages?",
+  "o": [
+   "To route keys consistently so the same key goes to the same reducer",
+   "To remove duplicate keys to speed up the mapping phase",
+   "To compress outputs to minimize storage utilization on HDFS",
+   "To checkpoint progress so failed reducers can resume from disk"
+  ],
+  "a": 0,
+  "e": "Partitioner nhận output của mapper và quyết định reducer nào xử lý từng key. Giáo trình nhấn mạnh: cùng một key phải đi tới cùng một reducer, để mọi giá trị của key đó được gom lại trước pha reduce. HashPartitioner là partitioner mặc định.",
+  "en": "The partitioner takes mapper output and decides which reducer handles each key. The book stresses that the same key must go to the same reducer, so every value of that key is grouped before the reduce phase. HashPartitioner is the default.",
+  "pg": "Unit 04, 82",
+  "qt": "Partitioner makes sure that same key goes to the same reducer!"
+ },
+ {
+  "tp": "Big Data",
+  "t": "Big Data analytics refers to:",
+  "o": [
+   "Use of advanced techniques on massive, heterogeneous datasets",
+   "Traditional business intelligence tools",
+   "Manual inspection of documents",
+   "The basic analysis of spreadsheets"
+  ],
+  "a": 0,
+  "e": "Giáo trình: big data analytics là dùng kỹ thuật phân tích nâng cao trên tập dữ liệu rất lớn và không đồng nhất, gồm dữ liệu có cấu trúc, bán cấu trúc và phi cấu trúc, từ nhiều nguồn, kích thước từ terabyte tới zettabyte.",
+  "en": "The book defines big data analytics as the use of advanced analytic techniques on very large, heterogeneous data sets, including structured, semi-structured, and unstructured data, from many sources, from terabytes to zettabytes.",
+  "pg": "Unit 01, 1",
+  "qt": "…advanced analytic techniques to very large, heterogeneous data sets, which can contain structured, semi-structured, and unstructured data, as well as data from many sources and sizes ranging from terabytes to zettabytes."
+ },
+ {
+  "tp": "Cài đặt",
+  "t": "Which component must be installed on the computer before Hadoop?",
+  "o": [
+   "Java 8 software package",
+   "Apache Spark runtime engine",
+   "MySQL relational database",
+   "Hadoop Streaming API library"
+  ],
+  "a": 0,
+  "e": "Hadoop viết bằng Java. Bước cài đặt trong giáo trình yêu cầu cài gói Java 8 trước, rồi mới giải nén Hadoop và cấu hình. Spark, MySQL và Hadoop Streaming không phải điều kiện bắt buộc để Hadoop chạy.",
+  "en": "Hadoop is written in Java. The installation chapter says the Java 8 package must be installed before Hadoop is unpacked and configured. Spark, MySQL, and Hadoop Streaming are not required for Hadoop to run.",
+  "pg": "Unit 06, 112",
+  "qt": "…install the Java 8 package."
+ },
+ {
+  "tp": "Hive",
+  "t": "Which component coordinates dependencies across plan stages during execution?",
+  "o": [
+   "Driver",
+   "User Interface",
+   "Compiler",
+   "Execution Engine"
+  ],
+  "a": 3,
+  "e": "Compiler của Hive tạo kế hoạch thực thi dạng DAG các stage. Execution Engine nhận kế hoạch đó, điều phối phụ thuộc giữa các stage và chạy chúng trên thành phần tương ứng (MapReduce, Tez hoặc Spark). Driver chỉ nhận yêu cầu; UI là chỗ người dùng gửi câu lệnh.",
+  "en": "Hive’s compiler builds an execution plan as a DAG of stages. The execution engine receives that plan, coordinates the dependencies between stages, and runs them on the matching component (MapReduce, Tez, or Spark). The driver only receives the request; the UI is where the user submits it.",
+  "pg": "Unit 11, 215",
+  "qt": "…coordinates the dependencies between these various plan stages and performs them on the relevant system components."
+ },
+ {
+  "tp": "MRUnit",
+  "t": "What complementary workflow balances MRUnit and local-mode testing during development?",
+  "o": [
+   "Prefer local mode exclusively; MRUnit is only for legacy MRv1 paths",
+   "Use MRUnit only for reducers; mappers must be validated in local mode",
+   "Run both simultaneously because MRUnit embeds local mode internally",
+   "Start with MRUnit for phase-level logic, then use local mode for components MRUnit skips"
+  ],
+  "a": 3,
+  "e": "MRUnit cố tình bỏ gần hết framework: chỉ kiểm tra mã map/reduce, input và output kỳ vọng, chạy trong IDE. Local mode vẫn đọc đĩa và dựng job thật, nên phủ những phần MRUnit không đụng tới. Cách bổ sung cho nhau là MRUnit trước cho từng pha, rồi local mode cho phần còn lại.",
+  "en": "MRUnit deliberately strips away most of the framework and checks only map/reduce code, inputs, and expected outputs inside the IDE. Local mode still reads from disk and starts a real job, so it covers what MRUnit skips. Use MRUnit first for each phase, then local mode for the rest.",
+  "pg": "Unit 10, 188",
+  "qt": "…focus is narrowed to the map and reduce code, their inputs, and expected outputs."
+ },
+ {
+  "tp": "DFS",
+  "t": "High concurrency in DFS is achieved by:",
+  "o": [
+   "Disabling replication",
+   "Utilizing compute power of each node to handle multiple client requests in parallel",
+   "Using a single central node to coordinate tasks",
+   "Storing data in only one location"
+  ],
+  "a": 1,
+  "e": "Giáo trình: high concurrency là đưa cùng một mẩu dữ liệu cho nhiều client xử lý cùng lúc, bằng sức tính của từng node để xử lý các block song song. Tắt nhân bản, gom về một node, hoặc chỉ lưu một chỗ đều đi ngược ý đó.",
+  "en": "The book describes high concurrency as serving the same piece of data to many clients at once, using each node’s compute power to process blocks in parallel. Turning replication off, gathering everything on one node, or storing data in only one place works against that.",
+  "pg": "Unit 02, 24",
+  "qt": "…compute power of each node to handle multiple client requests (in a parallel way) at the same time."
+ },
+ {
+  "tp": "Cài đặt",
+  "t": "On a Hadoop master, why is key-based SSH access to each slave required before using the cluster start scripts?",
+  "o": [
+   "Because HDFS block reports are sent over SSH tunnels and require non-interactive keys",
+   "Because remote daemon scripts fan out via SSH and cannot wait for interactive passwords",
+   "Because YARN scheduler elections depend on SSH trust chains between all nodes",
+   "Because the secondary NameNode pushes checkpoints only over key-authenticated SCP"
+  ],
+  "a": 1,
+  "e": "start-dfs.sh và start-mapred.sh trên master SSH sang từng slave để bật/tắt daemon. Script không thể dừng lại hỏi mật khẩu, nên phải đăng nhập bằng khóa (ssh-keygen, ssh-copy-id). Block report, bầu scheduler hay checkpoint của Secondary NameNode không phải lý do giáo trình đưa ra.",
+  "en": "start-dfs.sh and start-mapred.sh on the master SSH into each slave to start and stop daemons. The scripts cannot stop and ask for a password, so login must use keys (ssh-keygen, ssh-copy-id). The book does not justify this with block reports, scheduler elections, or Secondary NameNode checkpoints.",
+  "pg": "Unit 09, 172",
+  "qt": "…key based authentication) to all other slave nodes (e.g. data nodes)."
+ },
+ {
+  "tp": "HDFS",
+  "t": "Which of the following best describes HDFS fault tolerance?",
+  "o": [
+   "It depends on manual administrator recovery after crashes",
+   "It is designed with redundant storage to handle failures",
+   "It stores all files on a single node for consistency",
+   "It requires expensive proprietary hardware for backups"
+  ],
+  "a": 1,
+  "e": "HDFS lưu file dư thừa trên nhiều máy giá rẻ để còn dữ liệu khi mất node hoặc mất rack. Job được chuyển sang node khác nếu một node chết. Hệ thống không phụ thuộc một máy duy nhất và không cần phần cứng độc quyền.",
+  "en": "HDFS stores files redundantly on inexpensive machines so data survives a lost node or a lost rack. If a node dies, work moves to another node. The system does not depend on a single machine or on proprietary hardware.",
+  "pg": "Unit 06, 128",
+  "qt": "…stored redundantly to rescue the system from possible data losses in case of failure."
+ },
+ {
+  "tp": "Big Data",
+  "t": "Which of the following is a key challenge associated with the velocity of Big Data?",
+  "o": [
+   "Large file sizes",
+   "Inconsistent values",
+   "Diverse formats",
+   "Rapid inflow of data"
+  ],
+  "a": 3,
+  "e": "Velocity là dữ liệu đến rất nhanh và liên tục từ máy, mạng, mạng xã hội, điện thoại, rồi phải được xử lý kịp nhu cầu. File lớn thuộc Volume, định dạng đa dạng thuộc Variety, giá trị không nhất quán gần với Veracity.",
+  "en": "Velocity is data arriving quickly and continuously from machines, networks, social media, and phones, and having to be processed in time. Large files are Volume, many formats are Variety, and inconsistent values sit closer to Veracity.",
+  "pg": "Unit 01, 3",
+  "qt": "…rapid collection of data. Data comes in at a high rate from machines, networks, social media, mobile phones, and other sources in Big Data velocity."
+ },
+ {
+  "tp": "DFS",
+  "t": "Which component of DFS provides location transparency?",
+  "o": [
+   "Access protocol",
+   "Metadata service",
+   "Namespace component",
+   "File replication component"
+  ],
+  "a": 2,
+  "e": "Giáo trình tách DFS thành hai phần: location transparency đạt được nhờ namespace component; redundancy làm bằng file replication component. Client không cần biết file đang nằm trên máy nào.",
+  "en": "The book splits a DFS into two parts: location transparency comes from the namespace component, and redundancy comes from the file replication component. The client does not need to know which machine holds the file.",
+  "pg": "Unit 02, 22",
+  "qt": "Location Transparency:Location Transparency achieves through the namespace component."
+ },
+ {
+  "tp": "HDFS",
+  "t": "What does the Hadoop Distributed File System (HDFS) primarily achieve?",
+  "o": [
+   "It stores large datasets across multiple machines with fault tolerance",
+   "It guarantees that only structured data can be analyzed efficiently",
+   "It enables structured query processing through SQL-like commands",
+   "It provides visualization tools for real-time business intelligence dashboards"
+  ],
+  "a": 0,
+  "e": "HDFS là lớp lưu trữ của Hadoop: chia dữ liệu lớn ra nhiều máy, nhân bản để chịu lỗi, và cho phép xử lý song song. Truy vấn kiểu SQL là Hive; HDFS không giới hạn dữ liệu có cấu trúc và không phải công cụ vẽ dashboard.",
+  "en": "HDFS is Hadoop’s storage layer: it spreads large data across machines, replicates it for fault tolerance, and allows parallel processing. SQL-like queries are Hive. HDFS is not limited to structured data and it is not a dashboard tool.",
+  "pg": "Unit 06, 128",
+  "qt": "…highly faulted tolerant and designed using low-cost hardware."
+ },
+ {
+  "tp": "Ứng dụng",
+  "t": "How is Big Data used in flexible auto insurance?",
+  "o": [
+   "To reward safe drivers based on driving patterns",
+   "To analyze accident-prone areas only",
+   "To issue automatic insurance claims",
+   "To monitor traffic congestion"
+  ],
+  "a": 0,
+  "e": "Giáo trình: hãng bảo hiểm dùng dữ liệu GPS để ước rủi ro tai nạn theo thói quen di chuyển. Tài xế an toàn được thưởng, tài xế liều bị phạt. Cảm biến trên xe còn theo dõi tình trạng xe. Mục tiêu không dừng ở bản đồ điểm đen hay giám sát kẹt xe.",
+  "en": "The book says an insurer can use GPS data to estimate accident risk from travel patterns. Safer drivers are rewarded and risky drivers are penalized. Car sensors can also track how the vehicle is performing. The goal is not only a map of accident spots or a traffic monitor.",
+  "pg": "Unit 01, 8",
+  "qt": "Safer drivers can be rewarded and the errant drivers can be penalized."
+ },
+ {
+  "tp": "YARN",
+  "t": "Which function does the ResourceManager serve in YARN?",
+  "o": [
+   "It executes application code by managing containerized processing tasks",
+   "It performs real-time balancing of disk capacity across all DataNodes",
+   "It allocates cluster resources to applications and monitors overall usage",
+   "It stores block-level metadata and replication factors for client requests"
+  ],
+  "a": 2,
+  "e": "ResourceManager là daemon master của YARN, chạy trên node master để quản lý tài nguyên toàn cụm. Scheduler của nó cấp tài nguyên cho các ứng dụng. Container do NodeManager chạy; metadata block thuộc NameNode.",
+  "en": "The ResourceManager is YARN’s master daemon. It runs on the master node and manages resources for the whole cluster. Its scheduler allocates resources to applications. Containers are launched by the NodeManager; block metadata belongs to the NameNode.",
+  "pg": "Unit 07, 145",
+  "qt": "…master daemon of YARN. It runs on the master node per cluster to manage the resources across the cluster."
+ },
+ {
+  "tp": "Data model",
+  "t": "Which of the following best defines a data model?",
+  "o": [
+   "A programming language for querying databases",
+   "A framework that determines how data is organized, stored, and manipulated",
+   "A method for compressing data",
+   "A set of tools for visualizing data"
+  ],
+  "a": 1,
+  "e": "Data model là cách tổ chức và lưu dữ liệu: nó xác định cấu trúc dữ liệu để sắp xếp, truy cập và sử dụng. Giáo trình ví von như hệ thập phân Dewey trong thư viện. Đó không phải ngôn ngữ truy vấn, nén dữ liệu hay bộ công cụ vẽ biểu đồ.",
+  "en": "A data model is a way to organize and store data. It fixes the structure of data so it can be arranged, accessed, and used. The book compares it to the Dewey Decimal System in a library. It is not a query language, a compression method, or a charting tool.",
+  "pg": "Unit 03, 38",
+  "qt": "…method by which we can organize and store data."
+ },
+ {
+  "tp": "NoSQL",
+  "t": "What type of scalability is most associated with NoSQL databases?",
+  "o": [
+   "Limiting scalability to one centralized node for better transactional processing",
+   "Scaling through the use of strict relational constraints and normalization rules",
+   "Primarily vertical scaling by adding more powerful hardware to one server",
+   "Horizontal scaling by distributing data across multiple commodity machines"
+  ],
+  "a": 3,
+  "e": "NoSQL được mô tả là phân tán và mở rộng theo chiều ngang (horizontal scaling) trên cụm lưu trữ kiểu Hadoop, phù hợp cơ chế ghi một lần đọc nhiều lần. Ràng buộc quan hệ chặt và nâng một máy duy nhất không phải hướng mở rộng đặc trưng của NoSQL.",
+  "en": "NoSQL is described as distributed and horizontally scalable across Hadoop-style storage clusters, which fits write-once, read-many storage. Tight relational constraints and upgrading a single machine are not its characteristic way of scaling.",
+  "pg": "Unit 04, 57",
+  "qt": "…horizontally scalable to manage web-scale databases using Hadoop clusters of storage."
+ },
+ {
+  "tp": "MRUnit",
+  "t": "Where do MRUnit tests typically execute, and how quickly do they complete?",
+  "o": [
+   "Under a local HDFS daemon while skipping the MapReduce layer",
+   "In a standalone driver that forks a new JVM per test by default",
+   "Entirely in the IDE with sub-second execution for most unit-sized cases",
+   "Inside a MiniMR cluster deployed via YARN to containers at multi-second latency"
+  ],
+  "a": 2,
+  "e": "Giáo trình: với MRUnit, viết và chạy test MapReduce hoàn toàn trong IDE, và các test này chỉ mất phần nhỏ của một giây. Không cần daemon HDFS, MiniMR hay một JVM mới cho mỗi test.",
+  "en": "With MRUnit, MapReduce tests are written and run entirely in the IDE, and they take only a fraction of a second. They do not need an HDFS daemon, a MiniMR cluster, or a new JVM for every test.",
+  "pg": "Unit 10, 188",
+  "qt": "…fractions of a second to run."
+ },
+ {
+  "tp": "MRUnit",
+  "t": "Which driver enables a full in-memory map → shuffle → reduce validation?",
+  "o": [
+   "CombineDriver that merges mapper outputs before the reducer",
+   "MapReduceDriver that executes map, in-memory shuffle, and then reduce",
+   "PartitionDriver that distributes keys based on custom logic",
+   "InputFormatDriver that simulates record reader behavior"
+  ],
+  "a": 1,
+  "e": "MapReduceDriver gọi map() của Mapper, rồi làm pha shuffle trong bộ nhớ, sau đó mới gọi reduce(). MapDriver chỉ thử mapper; ReduceDriver chỉ thử reducer. Giáo trình không mô tả CombineDriver, PartitionDriver hay InputFormatDriver.",
+  "en": "MapReduceDriver calls the mapper’s map(), runs an in-memory shuffle, and then calls reduce(). MapDriver tests only the mapper; ReduceDriver tests only the reducer. The book does not describe a CombineDriver, PartitionDriver, or InputFormatDriver.",
+  "pg": "Unit 10, 185",
+  "qt": "…in-memory Shuffle phase. The Reducers reduce() function is called at the end of this phase."
+ },
+ {
+  "tp": "HDFS",
+  "t": "Why does HDFS follow the principle of write-once, read-many-times for files?",
+  "o": [
+   "To ensure every DataNode can update the file simultaneously without conflict",
+   "To allow block-level modifications across different racks more efficiently",
+   "To simplify consistency management and avoid complex synchronization",
+   "To enable clients to append new data to any block in real-time processing"
+  ],
+  "a": 2,
+  "e": "HDFS coi mẫu xử lý hiệu quả là ghi một lần, đọc nhiều lần. File sau khi tạo và ghi thì không sửa tại chỗ. Nhân bản rất khó nếu block bị sửa thường xuyên vì mọi bản sao phải cập nhật. Mô hình này tránh đồng bộ phức tạp giữa các bản sao.",
+  "en": "HDFS treats the efficient pattern as write once, read many times. After a file is created and written, it is not edited in place. Replication is very hard if a block changes often, because every copy must be updated. The model avoids complex synchronization across replicas.",
+  "pg": "Unit 07, 140; Unit 07, 148",
+  "qt": "…write-once, the read-many-times pattern."
+ },
+ {
+  "tp": "Big Data",
+  "t": "What best describes Big Data?",
+  "o": [
+   "Massive datasets manageable with traditional databases",
+   "Limited data generated through social media",
+   "Large datasets requiring advanced techniques to manage and analyze",
+   "Small datasets that can be processed using spreadsheets"
+  ],
+  "a": 2,
+  "e": "Big Data là tập dữ liệu khổng lồ và phức tạp đến mức công cụ quản trị thông thường không lưu hay xử lý hiệu quả. Cần kỹ thuật và framework chuyên biệt. Dữ liệu không chỉ đến từ mạng xã hội và không xử lý được bằng bảng tính.",
+  "en": "Big Data is a data set so large and complex that ordinary management tools cannot store or process it effectively. It needs specialized techniques and frameworks. It does not come only from social media, and it cannot be handled in a spreadsheet.",
+  "pg": "Unit 01, 1",
+  "qt": "…typical data management technologies can effectively store or process it."
+ },
+ {
+  "tp": "Hadoop",
+  "t": "How does Hadoop achieve faster data retrieval compared to traditional databases?",
+  "o": [
+   "By running tasks sequentially on a single high-performance server",
+   "By compressing all unstructured data into relational database tables",
+   "By preloading all possible queries into a centralized system memory",
+   "By performing parallel processing of data using the MapReduce model"
+  ],
+  "a": 3,
+  "e": "Mục Speed trong giáo trình: thay vì xử lý tuần tự, MapReduce chia tác vụ và chạy đồng thời trên nhiều máy, rồi gộp kết quả. Nhờ vậy truy xuất và xử lý nhanh hơn cơ sở dữ liệu làm việc lần lượt trên một máy.",
+  "en": "In the Speed section, MapReduce splits the work and runs it at the same time on many machines, then combines the results, instead of processing sequentially. Retrieval and processing are faster than a database that walks through the data on one machine.",
+  "pg": "Unit 05, 88",
+  "qt": "MapReduce functional programming model to perform parallel processing across data sets."
+ },
+ {
+  "tp": "Big Data",
+  "t": "Which of the following best defines the term “heterogeneous data” in Big Data context?",
+  "o": [
+   "Data that includes structured, semi-structured, and unstructured formats",
+   "Data that is easy to clean",
+   "Data that is always numerical",
+   "Data from a single source"
+  ],
+  "a": 0,
+  "e": "Tập dữ liệu big data trong giáo trình là heterogeneous: gồm dữ liệu có cấu trúc, bán cấu trúc và phi cấu trúc, từ nhiều nguồn và nhiều kích thước. Dễ làm sạch, chỉ gồm số, hoặc chỉ một nguồn đều trái nghĩa.",
+  "en": "The book’s big data sets are heterogeneous: structured, semi-structured, and unstructured data, from many sources and of many sizes. Easy to clean, numbers only, or a single source are the opposite.",
+  "pg": "Unit 01, 1",
+  "qt": "…heterogeneous data sets, which can contain structured, semi-structured, and unstructured data, as well as data from many sources and sizes ranging from terabytes to zettabytes."
+ },
+ {
+  "tp": "Lệnh HDFS",
+  "t": "Which command creates a new directory in HDFS?",
+  "o": [
+   "hadoop fs -mkdir directory1",
+   "hadoop fs -du directory1",
+   "hadoop fs -test -d directory1",
+   "hadoop fs -touchz directory1"
+  ],
+  "a": 0,
+  "code": 1,
+  "e": "Giáo trình: tạo thư mục trên HDFS bằng <code>hadoop fs -mkdir</code>. <code>-du</code> đo dung lượng, <code>-test</code> kiểm tra điều kiện, <code>-touchz</code> tạo file rỗng.",
+  "en": "The book creates an HDFS directory with <code>hadoop fs -mkdir</code>. <code>-du</code> measures space, <code>-test</code> checks a condition, and <code>-touchz</code> creates an empty file.",
+  "pg": "Unit 06, 130",
+  "qt": "Create a Directory in hdfs Syntax hadoop fs -mkdirabc Verify a Directory in hdfs Syntax hadoop fs -ls Every command start with (-)hyphen in hdfs."
+ },
+ {
+  "tp": "Data model",
+  "t": "Which of the following is a primary benefit of using appropriate data models in Big Data systems?",
+  "o": [
+   "Reduces the size of physical storage devices",
+   "Eliminates the need for data cleaning",
+   "Automatically generates machine learning models",
+   "Ensures efficient organization, retrieval, and processing of data"
+  ],
+  "a": 3,
+  "e": "Mô hình tốt giúp hỏi dữ liệu nhanh hơn, giảm I/O, giảm dư thừa, tăng hiệu quả sử dụng và giảm lỗi tính toán. Giáo trình kết luận hệ big data cần mô hình chất lượng để tổ chức và lưu dữ liệu cân bằng hiệu năng, chi phí, hiệu quả và chất lượng.",
+  "en": "A good model makes queries faster, cuts I/O, reduces unnecessary redundancy, and lowers the chance of calculation errors. The book says a big data system needs high-quality modeling so data is organized and stored with a balance of performance, cost, efficiency, and quality.",
+  "pg": "Unit 03, 39",
+  "qt": "…organizing and storing data, allowing us to reach the optimal balance of performance, cost, efficiency, and quality."
+ },
+ {
+  "tp": "DFS",
+  "t": "Which of the following best describes a Distributed File System (DFS)?",
+  "o": [
+   "A database management system for structured data only",
+   "A system that can handle accessing data across multiple clusters (nodes)",
+   "A single powerful server storing all data centrally",
+   "A peer-to-peer file sharing protocol"
+  ],
+  "a": 1,
+  "e": "DFS là hệ thống truy cập dữ liệu trải trên nhiều cluster (node). Ý tưởng big data là phân tán dữ liệu và dùng sức tính của từng node, vượt quá một siêu máy chủ duy nhất.",
+  "en": "A DFS is a system that can access data spread across many clusters (nodes). The idea of big data is to distribute the data and use each node’s compute power, beyond any single super-server.",
+  "pg": "Unit 02, 22",
+  "qt": "…accessing data across multiple clusters (nodes)."
+ },
+ {
+  "tp": "HDFS",
+  "t": "How are large files stored internally in HDFS?",
+  "o": [
+   "They are compressed and stored on a single DataNode machine",
+   "They are duplicated into memory for faster access operations",
+   "They are indexed in SQL tables mapped to block storage",
+   "They are split into blocks distributed across multiple DataNodes"
+  ],
+  "a": 3,
+  "e": "Bên trong HDFS, file bị chia thành một hoặc nhiều block (mặc định 128 MB) và các block được lưu trên một tập DataNode. Block cuối không bị đệm cho đủ 128 MB. Người dùng vẫn thấy như một file trên một máy.",
+  "en": "Inside HDFS a file is split into one or more blocks (128 MB by default) and those blocks are stored on a set of DataNodes. The last block is not padded out to 128 MB. To the user it still looks like one file on one machine.",
+  "pg": "Unit 06, 128; Unit 07, 140",
+  "qt": "…split into one or more blocks and these blocks are stored in a set of DataNodes."
+ },
+ {
+  "tp": "Hive",
+  "t": "Which statement best captures Hive’s core role within the Hadoop ecosystem?",
+  "o": [
+   "A replacement for HDFS providing distributed block storage with built-in snapshotting and erasure coding",
+   "Data warehouse on Hadoop",
+   "A general-purpose OLTP database offering cross-shard ACID transactions and automatic index tuning",
+   "A stream-processing engine guaranteeing millisecond latency and exactly-once delivery across clusters"
+  ],
+  "a": 1,
+  "e": "Hive là công cụ hạ tầng data warehouse nằm trên Hadoop để tóm tắt, truy vấn và phân tích dữ liệu lớn bằng HiveQL. Hive không thay HDFS, không phải cơ sở OLTP (không cập nhật từng dòng thời gian thực), và không phải engine xử lý luồng.",
+  "en": "Hive is a data-warehouse tool that sits on Hadoop to summarize, query, and analyze large data with HiveQL. It does not replace HDFS, it is not an OLTP database (no real-time row updates), and it is not a stream engine.",
+  "pg": "Unit 05, 94",
+  "qt": "Hive is a data warehouse infrastructure tool to process structured data in Hadoop."
+ },
+ {
+  "tp": "Cài đặt",
+  "t": "What risk associated with skipping the dedicated Hadoop user and reusing an existing developer account on each node?",
+  "o": [
+   "Home directories may have restrictive or irregular permissions that later block automation",
+   "Developer shells default to tcsh, which breaks HDFS CLI argument parsing",
+   "Developer accounts cannot own files under /opt, causing the NameNode to fail",
+   "Reused accounts disable system-wide environment modules for Java and Hadoop"
+  ],
+  "a": 0,
+  "e": "Giáo trình yêu cầu đăng nhập bằng user dành riêng cho Hadoop (ví dụ hduser) và chỉnh quyền thư mục, khóa SSH (<code>chmod 0600</code> cho authorized_keys). Nếu quyền home hoặc <code>.ssh</code> lộn xộn vì dùng lại tài khoản lập trình viên, script tự động và đăng nhập không mật khẩu sẽ bị chặn. Các lý do về tcsh, cấm sở hữu /opt, hay tắt environment module không có trong bài.",
+  "en": "The book tells you to log in as a user created for Hadoop (for example hduser) and to fix directory and SSH-key permissions (<code>chmod 0600</code> on authorized_keys). If home or <code>.ssh</code> permissions are irregular because a developer account was reused, the automated scripts and passwordless login fail. The book does not mention tcsh, a ban on owning /opt, or disabled environment modules.",
+  "pg": "Unit 09, 169-172",
+  "qt": "…dedicated user for Hadoop(in my case it is hduser) that you must have created while installation, go to the installation folder of Hadoop(in my case it is /usr/local/hadoop)."
+ },
+ {
+  "tp": "Hadoop",
+  "t": "Which of the following best describes Hadoop’s main purpose?",
+  "o": [
+   "To offer a distributed framework for storing and processing large datasets",
+   "To focus exclusively on cloud-based analytics without local infrastructure",
+   "To replace all existing programming languages with a new unified syntax",
+   "To provide a centralized platform for managing traditional relational databases"
+  ],
+  "a": 0,
+  "e": "Hadoop là framework mã nguồn mở để lưu trữ phân tán và xử lý song song tập dữ liệu lớn trên cụm máy, bằng mô hình lập trình đơn giản. Hai lớp lõi là MapReduce (tính toán) và HDFS (lưu trữ), cộng thêm YARN.",
+  "en": "Hadoop is an open-source framework for distributed storage and parallel processing of large data sets on a cluster, using a simple programming model. The two core layers are MapReduce (computation) and HDFS (storage), plus YARN.",
+  "pg": "Unit 05, 88",
+  "qt": "…simple programming models."
+ },
+ {
+  "tp": "MapReduce",
+  "t": "Which step most directly groups intermediate data by key before final aggregation?",
+  "o": [
+   "Output commit that writes final files to distributed storage",
+   "Shuffle-and-sort that organizes key-value pairs across nodes",
+   "Mapping stage that scans records and emits transformed pairs",
+   "Input splitting performed when files are read from HDFS blocks"
+  ],
+  "a": 1,
+  "e": "Map chỉ phát cặp key-value trung gian. Shuffle-and-sort sắp các cặp đó theo key rồi đưa cho reducer, để reducer thấy các giá trị của cùng key đã được gom. Input split xảy ra trước map; ghi file cuối xảy ra sau reduce.",
+  "en": "Map only emits intermediate key-value pairs. Shuffle-and-sort orders those pairs by key and passes them to the reducer, so the reducer sees the values of one key already grouped. Input splits happen before map; the final file write happens after reduce.",
+  "pg": "Unit 07, 143-144",
+  "qt": "…shuffled and sorted together based on their keys."
+ },
+ {
+  "tp": "RDBMS",
+  "t": "What is the main purpose of using primary keys in a relational database?",
+  "o": [
+   "To encrypt sensitive attributes in a dataset",
+   "To uniquely identify each record in a table",
+   "To automatically generate new tables in queries",
+   "To speed up the backup and recovery process"
+  ],
+  "a": 1,
+  "e": "Mô hình quan hệ coi mỗi dòng là một thực thể. Khóa chính xác định duy nhất dòng đó, để cột ở bảng khác có thể tham chiếu và tạo quan hệ mà không nhầm bản ghi. Khóa không dùng để mã hóa, sinh bảng mới, hay tăng tốc sao lưu.",
+  "en": "In the relational model each row is an entity. A primary key identifies that row uniquely, so a column in another table can point at it and form a relationship without mixing up records. The book describes this as a column referring to another row, plus referential integrity. The key is not for encryption, creating tables, or speeding up backups.",
+  "pg": "Unit 04, 63-64",
+  "qt": "…each row representing some entity of interest."
+ },
+ {
+  "tp": "Data model",
+  "t": "Why is flexibility in data models important for Big Data environments?",
+  "o": [
+   "It eliminates the need for database administrators",
+   "It reduces the cost of cloud subscriptions",
+   "It allows organizations to switch vendors more easily",
+   "It supports integration of diverse data sources and evolving requirements"
+  ],
+  "a": 3,
+  "e": "Dữ liệu big data tăng theo cách khó đoán và đến từ rất nhiều dạng, nhiều nguồn. Giáo trình khuyên mô hình phải là giao diện mở và co giãn, vì nguồn hoặc dạng dữ liệu mới có thể xuất hiện bất cứ lúc nào. Độ linh hoạt không nhằm bỏ quản trị viên hay đổi nhà cung cấp.",
+  "en": "Big data grows in ways that are hard to predict and arrives in many forms from many sources. The book says the model should be an open, elastic interface, because a new source or a new form of data may appear at any time. Flexibility here is not about removing administrators or switching vendors.",
+  "pg": "Unit 03, 40",
+  "qt": "…new data source or form of data could emerge."
+ },
+ {
+  "tp": "HDFS",
+  "t": "Which feature of HDFS allows administrators to check the status of the cluster easily?",
+  "o": [
+   "External monitoring system using third-party tools only",
+   "Graphical web interface provided by default Hadoop GUI",
+   "Built-in servers of NameNode and DataNode components",
+   "Command-line shell integrated with YARN Scheduler"
+  ],
+  "a": 2,
+  "e": "Trong các tính năng HDFS, giáo trình ghi: các server gắn sẵn của NameNode và DataNode giúp người dùng kiểm tra trạng thái cụm dễ dàng. Không bắt buộc công cụ bên thứ ba, và không phải shell của YARN.",
+  "en": "Among the HDFS features, the book says the built-in servers of the NameNode and DataNode let users check the cluster status easily. A third-party monitor is not required, and this is not the YARN shell.",
+  "pg": "Unit 06, 128",
+  "qt": "…built-in servers of the namenode and datanode help users to easily check the status of the cluster."
+ },
+ {
+  "tp": "Ứng dụng",
+  "t": "Which of the following best describes the impact of consumer sentiment monitoring?",
+  "o": [
+   "Tracks inventory across the supply chain",
+   "Predicts election results",
+   "Detects machine failures",
+   "Analyzes social media for customer emotions"
+  ],
+  "a": 3,
+  "e": "Consumer sentiment monitoring lọc luồng mạng xã hội (tweet, bài Facebook, blog) theo từ khóa hoặc sắc thái, theo nhóm dân cư và vùng, rồi đưa thông tin cho bộ phận marketing. Đó là phân tích cảm xúc khách hàng, không phải theo dõi kho, bầu cử hay hỏng máy.",
+  "en": "Consumer sentiment monitoring filters social-media streams (tweets, Facebook posts, blogs) for keywords or sentiments, by demographic and region, and sends that information to marketing. It is an analysis of customer emotion, not inventory, elections, or machine failure.",
+  "pg": "Unit 01, 5",
+  "qt": "…keywords or sentiments, by certain demographics and regions."
+ },
+ {
+  "tp": "Hadoop",
+  "t": "Which characteristic demonstrates Hadoop’s flexibility compared to traditional databases?",
+  "o": [
+   "It requires all datasets to be structured in relational tables before loading",
+   "It processes queries only when data conforms to predefined schemas",
+   "It restricts processing to only numerical data from spreadsheets and logs",
+   "It can store and analyze structured, semi-structured, and unstructured data"
+  ],
+  "a": 3,
+  "e": "Khác cơ sở dữ liệu quan hệ, Hadoop không bắt tiền xử lý trước khi lưu. Có thể giữ nguyên dữ liệu phi cấu trúc như chữ, ảnh, video và quyết định cách dùng sau. Dữ liệu có cấu trúc và bán cấu trúc cũng nằm trong cùng khả năng đó.",
+  "en": "Unlike a relational database, Hadoop does not require preprocessing before data is stored. Text, images, and video can be kept as they are and interpreted later. Structured and semi-structured data fit the same idea.",
+  "pg": "Unit 05, 89",
+  "qt": "…preprocess data before storing it."
+ },
+ {
+  "tp": "NoSQL",
+  "t": "Which of the following best highlights the difference between RDBMS and NoSQL?",
+  "o": [
+   "RDBMS avoids relationships among tables while NoSQL enforces relational constraints",
+   "RDBMS stores data in key-value pairs while NoSQL always uses strict tabular forms",
+   "RDBMS is mainly for unstructured content while NoSQL is strictly for structured rows",
+   "RDBMS uses a fixed schema while NoSQL supports flexible schema structures"
+  ],
+  "a": 3,
+  "e": "RDBMS dùng lược đồ bảng cố định và ràng buộc quan hệ. Nhiều hệ NoSQL bỏ schema cố định và phép join, tổ chức dữ liệu theo key-value, document, column-family hoặc graph. Ba phương án kia đảo ngược vai trò của hai bên.",
+  "en": "An RDBMS uses a fixed table schema and relational constraints. Many NoSQL systems drop the fixed schema and joins, and organize data as key-value, document, column-family, or graph. The other options reverse the two sides.",
+  "pg": "Unit 04, 57-58",
+  "qt": "…fixed table schemas and join operations."
+ },
+ {
+  "tp": "Big Data",
+  "t": "What is a common feature of Big Data sets?",
+  "o": [
+   "They are always stored in relational databases",
+   "They are manually processed",
+   "They come from diverse sources and formats",
+   "They are only numeric"
+  ],
+  "a": 2,
+  "e": "Đặc trưng Variety: dữ liệu đến từ nhiều nguồn và nhiều dạng, từ số liệu có cấu trúc tới văn bản, email, video, âm thanh, giao dịch. Big data không luôn nằm trong CSDL quan hệ, không chỉ là số, và không được xử lý thủ công.",
+  "en": "Variety means data comes from many sources and in many forms, from structured numbers to text, email, video, audio, and transactions. Big data is not always kept in a relational database, is not only numeric, and is not processed by hand.",
+  "pg": "Unit 01, 3",
+  "qt": "From organised, quantitative data in traditional databases to unstructured text documents, emails, movies, audios, stock ticker data, and financial transactions, data comes in a variety of formats."
+ },
+ {
+  "tp": "MRUnit",
+  "t": "What pattern validates a mapper-reducer pair end-to-end in MRUnit?",
+  "o": [
+   "Provide inputs to MapReduceDriver, set expected outputs, runTest() end-to-end",
+   "Use ReduceDriver to feed split inputs, then MapDriver to validate final outputs",
+   "Launch MiniDFSCluster, write inputs to HDFS, parse logs for reducer artifacts",
+   "Start YARN in local mode, attach a debugger, stream outputs to console"
+  ],
+  "a": 0,
+  "e": "Mẫu trong giáo trình: tạo MapReduceDriver(mapper, reducer), gọi withInput cho từng bản ghi, withOutput cho kết quả kỳ vọng, rồi runTest(). ReduceDriver rồi MapDriver đi ngược thứ tự xử lý. MiniDFSCluster và YARN local mode không thuộc bài test MRUnit.",
+  "en": "The pattern in the book is: create MapReduceDriver(mapper, reducer), call withInput for each record, withOutput for the expected result, then runTest(). Using ReduceDriver and then MapDriver reverses the processing order. MiniDFSCluster and YARN local mode are not part of an MRUnit test.",
+  "pg": "Unit 10, 187",
+  "qt": "…runTest() method: Test public void testWordCountMapper() throws IOException { mapDriver."
+ },
+ {
+  "tp": "HDFS",
+  "t": "Which component of HDFS acts as the master server controlling the namespace?",
+  "o": [
+   "NameNode regulating access and file system operations",
+   "Secondary server only used for backup checkpoints",
+   "JobTracker managing MapReduce tasks in the cluster",
+   "DataNode storing blocks of data across multiple machines"
+  ],
+  "a": 0,
+  "e": "Cụm HDFS có một NameNode, master quản lý namespace và điều tiết quyền truy cập file của client. Secondary NameNode chỉ gộp checkpoint (edits vào fsimage), không điều khiển namespace. DataNode lưu block; JobTracker thuộc MapReduce đời cũ.",
+  "en": "An HDFS cluster has one NameNode, the master that manages the namespace and regulates client access to files. The Secondary NameNode only merges checkpoints (edits into fsimage); it does not control the namespace. DataNodes store blocks. JobTracker belongs to the older MapReduce.",
+  "pg": "Unit 06, 128",
+  "qt": "…single NameNode, a master server that manages the file system namespace and regulates access to files by clients."
+ },
+ {
+  "tp": "DFS",
+  "t": "What is the main purpose of data replication in DFS?",
+  "o": [
+   "Increase file size",
+   "Reduce storage usage",
+   "Achieve fault tolerance and high concurrency",
+   "Improve user interface"
+  ],
+  "a": 2,
+  "e": "Giáo trình nói thẳng: nhân bản dữ liệu là cách đạt fault tolerance và high concurrency. Bản sao trên rack khác giúp khôi phục khi hỏng cluster hoặc rack, và nhiều client có thể xử lý cùng dữ liệu. Nhân bản tốn thêm chỗ, không làm file gốc lớn hơn hay làm giao diện đẹp hơn.",
+  "en": "The book says directly that replicating data is how a DFS achieves fault tolerance and high concurrency. A copy on another rack restores the block when a cluster or rack fails, and many clients can process the same data. Replication uses extra space; it does not make the original file larger or improve the user interface.",
+  "pg": "Unit 02, 23",
+  "qt": "…fault tolerance and high concurrency; but its very hard to maintain frequent changes."
+ },
+ {
+  "tp": "RDBMS",
+  "t": "Which statement best explains the role of relationships in relational databases?",
+  "o": [
+   "They are used to compress data for faster storage efficiency",
+   "They store user passwords across different distributed systems",
+   "They allow binary files to be linked with structured metadata",
+   "They connect tables through common keys to maintain data consistency"
+  ],
+  "a": 3,
+  "e": "Trong mô hình quan hệ, một cột có thể trỏ tới dòng ở cùng bảng hoặc bảng khác; đó là quan hệ giữa các thực thể. Khi dữ liệu được chuẩn hóa, khóa chung và toàn vẹn tham chiếu giữ các bảng nhất quán, không lặp dữ liệu tùy tiện.",
+  "en": "In the relational model a column may point at a row in the same table or in another table. That pointer is the relationship between entities. When data is normalized, shared keys and referential integrity keep the tables consistent instead of copying values at random.",
+  "pg": "Unit 04, 63-64",
+  "qt": "…constitutes a relationship between those entities."
+ },
+ {
+  "tp": "Hồi quy",
+  "t": "Which word best explains “multiple” in multiple linear regression?",
+  "o": [
+   "Many polynomial basis terms created from a single input to capture curvature and interactions",
+   "Many outcomes estimated at once across multiple response vectors with shared parameters",
+   "Many random noise components modeled separately for each observation in the dataset",
+   "Many predictors"
+  ],
+  "a": 3,
+  "e": "Hồi quy tuyến tính bội ước lượng quan hệ giữa hai hay nhiều biến độc lập (nhiều biến dự báo) và một biến phụ thuộc, ví dụ mưa, nhiệt độ và phân bón cùng ảnh hưởng tới năng suất. Nhiều hạng tử đa thức của một biến là hồi quy đa thức; nhiều biến phụ thuộc cùng lúc không phải định nghĩa này.",
+  "en": "Multiple linear regression estimates the relationship between two or more independent variables (many predictors) and one dependent variable. The book’s example is rainfall, temperature, and fertilizer together affecting crop growth. Many polynomial terms of a single variable are polynomial regression; many dependent variables at once are not this definition.",
+  "pg": "Unit 12, 243",
+  "qt": "…two or more independent variables and one dependent variable."
+ },
+ {
+  "tp": "MRUnit",
+  "t": "What focus does MRUnit place on the scope of testing in a MapReduce codebase?",
+  "o": [
+   "Combiner correctness and network shuffle throughput instead of functional behavior",
+   "Mapper/reducer code with specific inputs and expected outputs rather than the full stack",
+   "Serialization frameworks and filesystem permissions instead of map or reduce logic",
+   "Scheduler fairness and queue policies rather than data-path correctness"
+  ],
+  "a": 1,
+  "e": "MRUnit thu hẹp phạm vi vào mã map và reduce, input đưa vào và output kỳ vọng. Phần khung Hadoop (phân phối, đĩa, lịch) bị tách ra để test đơn vị dễ viết và dễ bảo trì. Thông lượng mạng, quyền file hay chính sách hàng đợi không phải đối tượng của MRUnit.",
+  "en": "MRUnit narrows the test to the map and reduce code, the inputs, and the expected outputs. The Hadoop framework (distribution, disk, scheduling) is left out so the unit test is easy to write and maintain. Network throughput, file permissions, and queue policy are not what MRUnit tests.",
+  "pg": "Unit 10, 188",
+  "qt": "…focus is narrowed to the map and reduce code, their inputs, and expected outputs."
+ },
+ {
+  "tp": "MapReduce",
+  "t": "Why does MapReduce try to run tasks on nodes that already store the input blocks?",
+  "o": [
+   "To ensure reducers finish before mappers begin execution",
+   "To reduce network I/O by exploiting data locality on disks",
+   "To increase RAM utilization at the application layer",
+   "To bypass the need for fault tolerance and retries"
+  ],
+  "a": 1,
+  "e": "Nguyên tắc “đưa tính toán tới chỗ có dữ liệu”: mỗi map task chạy trên DataNode đang giữ input split. Giáo trình ghi điều này giảm lưu lượng mạng và tăng thông lượng khi tập dữ liệu rất lớn. Reducer vẫn chạy sau mapper; chịu lỗi không bị bỏ.",
+  "en": "The rule is to move the computation to the data: each map task runs on the DataNode that already holds the input split. The book says this cuts network traffic and raises throughput when the data set is huge. The reducer still runs after the mapper, and fault tolerance is not removed.",
+  "pg": "Unit 06, 130; Unit 07, 144",
+  "qt": "…reduces the network traffic and increases the throughput."
+ },
+ {
+  "tp": "MapReduce",
+  "t": "Why does the shuffle phase usually include a sort operation by key?",
+  "o": [
+   "Sorting ensures reducers see grouped keys to stream values efficiently",
+   "Sorting eliminates the need for a practitioner in most deployments",
+   "Sorting guarantees that all reducers finish at exactly the same time",
+   "Sorting converts unstructured data into fixed-width binary records"
+  ],
+  "a": 0,
+  "e": "Output trung gian của map được shuffle rồi sort theo key trước khi tới reducer. Nhờ sort, mọi giá trị của một key đứng cùng nhau, reducer đọc thành từng nhóm thay vì dò lại toàn bộ danh sách. Sort không bắt các reducer kết thúc cùng lúc và không đổi dữ liệu phi cấu trúc thành bản ghi độ rộng cố định.",
+  "en": "Intermediate map output is shuffled and then sorted by key before it reaches the reducer. Because of the sort, every value of one key stands together, and the reducer reads one group at a time instead of scanning the whole list again. Sorting does not force reducers to finish together, and it does not turn unstructured data into fixed-width records.",
+  "pg": "Unit 07, 143-144",
+  "qt": "…shuffled and sorted together based on their keys."
+ },
+ {
+  "tp": "HDFS",
+  "t": "Why does Hadoop maintain a default block size of 128 MB for files stored in HDFS?",
+  "o": [
+   "To allow replication to occur only within a single rack without network latency",
+   "To maximize the number of blocks for parallelism in small datasets",
+   "To guarantee compatibility with legacy storage formats used by enterprises",
+   "To minimize metadata overhead while still supporting efficient streaming"
+  ],
+  "a": 3,
+  "e": "Block nhỏ sẽ sinh rất nhiều block, kéo theo metadata vị trí khổng lồ trên NameNode. Block 128 MB giảm số block (và metadata) nhưng vẫn đủ lớn để đọc tuần tự hiệu quả và để mỗi mapper xử lý một khối dữ liệu đáng kể. Nhân bản vẫn đặt bản sao sang rack khác.",
+  "en": "Small blocks would create a huge number of blocks and an equally huge amount of location metadata on the NameNode. A 128 MB block cuts the number of blocks (and the metadata) while staying large enough for efficient sequential reads and for each mapper to process a worthwhile chunk. Replicas are still placed on another rack.",
+  "pg": "Unit 07, 140-141",
+  "qt": "…colossal number of blocks."
+ },
+ {
+  "tp": "Lưu trữ",
+  "t": "What is a key advantage of selecting the right storage environment for Big Data?",
+  "o": [
+   "It eliminates the need for data visualization tools",
+   "It guarantees zero data redundancy",
+   "It reduces hardware costs by half",
+   "It provides scalability and high availability for large datasets"
+  ],
+  "a": 3,
+  "e": "Mô hình và môi trường lưu trữ phù hợp giúp truy vấn nhanh, giảm dư thừa không cần thiết và cân bằng hiệu năng với chi phí. Với HDFS, thêm node để mở rộng và nhân bản block để dữ liệu vẫn sẵn sàng khi mất máy. Không có cam kết bỏ công cụ trực quan, dư thừa bằng không, hay giảm một nửa chi phí phần cứng.",
+  "en": "A suitable model and storage environment make queries faster, cut needless redundancy, and balance performance against cost. With HDFS, nodes can be added to scale out, and block replication keeps data available when a machine is lost. The book does not promise to remove visualization tools, to reach zero redundancy, or to cut hardware cost in half.",
+  "pg": "Unit 03, 38-39; Unit 07, 149",
+  "qt": "Appropriate models and storage environments offer the following benefits to big data."
+ },
+ {
+  "tp": "DFS",
+  "t": "Which is a disadvantage of DFS?",
+  "o": [
+   "Only one user can access files at a time",
+   "It cannot be scaled by adding more clusters",
+   "It cannot share data remotely",
+   "Security risks due to the need to secure nodes and connections"
+  ],
+  "a": 3,
+  "e": "Nhược điểm giáo trình nêu: mọi node và kết nối đều phải được bảo vệ, nên an ninh là điểm yếu; còn có thể mất gói tin và kết nối cơ sở dữ liệu phức tạp hơn. DFS vẫn cho nhiều người dùng, chia sẻ từ xa và mở rộng bằng cách thêm cluster.",
+  "en": "The disadvantage the book states is that every node and connection must be secured, so security is at stake. Messages can also be lost, and database connections are more complicated. A DFS still allows many users, remote sharing, and growth by adding clusters.",
+  "pg": "Unit 02, 24",
+  "qt": "…security is at stake. There is a possibility of loss of messages and data in the network while movement from one node to another."
+ },
+ {
+  "tp": "NoSQL",
+  "t": "What is a common advantage of NoSQL systems compared to RDBMS?",
+  "o": [
+   "Uniform query language across all implementations with fixed schemas",
+   "Better performance for highly distributed and large-scale applications",
+   "Simplified structure with guaranteed ACID transactions in every query",
+   "Stronger enforcement of foreign keys and strict data normalization rules"
+  ],
+  "a": 1,
+  "e": "NoSQL phân tán, mở rộng ngang và xử lý giao dịch nhanh trên cơ sở dữ liệu quy mô web, đánh đổi bằng BASE thay vì ACID. Không có một ngôn ngữ truy vấn chung, không đảm bảo ACID mọi câu lệnh, và không siết khóa ngoại chặt hơn RDBMS.",
+  "en": "NoSQL is distributed, scales horizontally, and handles transactions quickly at web scale, trading ACID for BASE. There is no single query language, no ACID guarantee on every statement, and no stricter foreign keys than an RDBMS.",
+  "pg": "Unit 04, 57",
+  "qt": "…horizontally scalable to manage web-scale databases using Hadoop clusters of storage."
+ },
+ {
+  "tp": "Pig",
+  "t": "Which organization is credited with creating Apache Pig?",
+  "o": [
+   "A streaming analytics consortium led by Netflix and Amazon for log processing",
+   "Yahoo",
+   "IBM Research as an adjunct to its InfoSphere BigInsights program",
+   "A multi-vendor Hadoop governance board formed under the Linux Foundation"
+  ],
+  "a": 1,
+  "e": "Giáo trình: Pig do Yahoo phát triển, dùng ngôn ngữ Pig Latin gần với SQL, thuộc hệ sinh thái Hadoop. Hive thì bắt đầu từ Facebook. JAQL gắn với IBM InfoSphere BigInsights, không phải Pig.",
+  "en": "The book says Pig was developed by Yahoo. It uses Pig Latin, a language close to SQL, and it belongs to the Hadoop ecosystem. Hive started at Facebook. JAQL is tied to IBM InfoSphere BigInsights, not to Pig.",
+  "pg": "Unit 05, 91",
+  "qt": "Pig was basically developed by Yahoo which works on a pig Latin language, which is Query based language similar to SQL."
+ },
+ {
+  "tp": "Big Data",
+  "t": "Semi-structured data is best represented by which of the following?",
+  "o": [
+   "Audio recordings",
+   "SQL Tables",
+   "Log files",
+   "JPEG images"
+  ],
+  "a": 2,
+  "e": "Giáo trình lấy log file làm ví dụ dữ liệu bán cấu trúc: có tổ chức một phần nhưng không theo khuôn bảng cổ điển. Bảng SQL là dữ liệu có cấu trúc. Ảnh JPEG và bản ghi âm là dữ liệu phi cấu trúc.",
+  "en": "The book uses log files as the example of semi-structured data: partly organized, but not in a classic table. SQL tables are structured. JPEG images and audio recordings are unstructured.",
+  "pg": "Unit 01, 3",
+  "qt": "…represented by log files. Unstructured data is just data that has not been arranged."
+ },
+ {
+  "tp": "YARN",
+  "t": "What role does the ApplicationMaster play within YARN?",
+  "o": [
+   "It compresses intermediate job outputs before writing them into containers",
+   "It handles physical replication of data blocks across multiple racks in HDFS",
+   "It negotiates resources from the ResourceManager and manages job execution",
+   "It stores metadata of submitted jobs to simplify checkpoint and recovery"
+  ],
+  "a": 2,
+  "e": "Mỗi ứng dụng có một ApplicationMaster. Nó thương lượng container với scheduler của ResourceManager, theo dõi trạng thái container và tiến độ job. Nhân bản block là việc của HDFS; nén dữ liệu trung gian không phải vai trò của ApplicationMaster.",
+  "en": "Each application has an ApplicationMaster. It negotiates containers with the ResourceManager’s scheduler and tracks container status and job progress. Block replication is HDFS work. Compressing intermediate data is not the ApplicationMaster’s role.",
+  "pg": "Unit 07, 145",
+  "qt": "ApplicationMaster negotiates containers form schedulers and tracks container status and monitors the container progress."
+ },
+ {
+  "tp": "Pig",
+  "t": "Which developer pain point does Pig primarily target?",
+  "o": [
+   "Replaces all Hadoop components with a single monolithic data-warehouse engine",
+   "Guarantees millisecond-latency joins through kernel-level network bypass",
+   "Eliminates the need for cluster resource managers by bundling a built-in scheduler",
+   "Avoids complex Java"
+  ],
+  "a": 3,
+  "e": "Người không vững Java thường vất vả khi viết MapReduce. Pig Latin cho phép mô tả luồng dữ liệu mà không phải gõ mã Java dài; script được Pig Engine dịch thành job MapReduce. Ví dụ giáo trình: khoảng 200 dòng Java có thể còn khoảng 10 dòng Pig. Pig không thay YARN và không hứa join trong vài mili giây.",
+  "en": "People who are not comfortable with Java struggle to write MapReduce. Pig Latin describes the data flow without long Java code, and the Pig Engine compiles the script into MapReduce jobs. The book’s example: about 200 lines of Java can become about 10 lines of Pig. Pig does not replace YARN and does not promise joins in a few milliseconds.",
+  "pg": "Unit 05, 96",
+  "qt": "…complex codes in Java.  Multi-query Approach Apache Pig uses multi-query approach, thereby reducing the length of codes."
+ },
+ {
+  "tp": "Big Data",
+  "t": "Which characteristic of Big Data refers to the rapid generation and processing of data?",
+  "o": [
+   "Volume",
+   "Velocity",
+   "Veracity",
+   "Variety"
+  ],
+  "a": 1,
+  "e": "Velocity là tốc độ dữ liệu được sinh ra và phải được xử lý. Volume là kích thước khổng lồ, Variety là sự đa dạng kiểu dữ liệu, Veracity là chất lượng và độ tin cậy của dữ liệu.",
+  "en": "Velocity is how fast data is generated and how fast it must be processed. Volume is the huge size, Variety is the mix of data types, and Veracity is the quality and trustworthiness of the data.",
+  "pg": "Unit 01, 3",
+  "qt": "…rapid collection of data. Data comes in at a high rate from machines, networks, social media, mobile phones, and other sources in Big Data velocity."
+ },
+ {
+  "tp": "Big Data",
+  "t": "Big Data is mainly important because:",
+  "o": [
+   "It is easy to store",
+   "It can be analyzed to drive better decisions and strategies",
+   "It contains only useful data",
+   "It never requires preprocessing"
+  ],
+  "a": 1,
+  "e": "Giáo trình: big data đáng giá vì được phân tích để có insight, quyết định kinh doanh tốt hơn và chiến lược rõ hơn, đồng thời giảm chi phí và rút thời gian. Dữ liệu không tự nhiên toàn hữu ích, không dễ lưu bằng công cụ cũ, và thường cần xử lý trước.",
+  "en": "The book says big data matters because it can be analyzed for insight, better business decisions, and clearer strategy, and because it can cut cost and time. The data is not automatically all useful, it is not easy to store with old tools, and it usually needs preprocessing.",
+  "pg": "Unit 01, 2",
+  "qt": "…improved business choices and strategic movements."
+ },
+ {
+  "tp": "HDFS",
+  "t": "How does HDFS make applications available for large-scale data tasks?",
+  "o": [
+   "By offering batch replication without parallel computing",
+   "By supporting parallel processing across distributed nodes",
+   "By limiting file access to single-threaded operations",
+   "By storing metadata only in relational SQL databases"
+  ],
+  "a": 1,
+  "e": "HDFS vừa lưu file trên nhiều máy vừa “làm cho ứng dụng sẵn sàng cho xử lý song song”. MapReduce xử lý từng phần dữ liệu đã chia block trên nhiều node. Metadata nằm trong bộ nhớ NameNode, không phải chỉ trong một CSDL SQL.",
+  "en": "HDFS both stores files on many machines and makes applications available for parallel processing. MapReduce works on each block of data across nodes. Metadata lives in the NameNode’s memory, not only in a SQL database.",
+  "pg": "Unit 06, 128",
+  "qt": "…available to parallel processing."
+ },
+ {
+  "tp": "File system",
+  "t": "In a file system, the extension of a file primarily indicates:",
+  "o": [
+   "The format or type of file content",
+   "The size of the file",
+   "The number of copies stored",
+   "The creation date"
+  ],
+  "a": 0,
+  "e": "Tên file gợi nội dung; phần mở rộng cho biết kiểu thông tin đang lưu. Giáo trình ví dụ EXE là file thực thi, TXT là văn bản. Kích thước, số bản sao và ngày tạo không nằm ở đuôi file.",
+  "en": "The file name suggests the content; the extension tells the type of information stored. The book’s examples are EXE for an executable and TXT for text. Size, number of copies, and creation date are not what the extension means.",
+  "pg": "Unit 02, 22",
+  "qt": "…file extension indicates the type of information stored in that file."
+ },
+ {
+  "tp": "Big Data",
+  "t": "What term is used to describe the massive size of data in Big Data?",
+  "o": [
+   "Volume",
+   "Variety",
+   "Veracity",
+   "Velocity"
+  ],
+  "a": 0,
+  "e": "Volume chỉ lượng dữ liệu rất lớn; độ lớn này quyết định một tập có được coi là big data hay không. Ví dụ giáo trình: lưu lượng di động toàn cầu và các Exabyte dữ liệu.",
+  "en": "Volume is the very large amount of data. That size is what decides whether a collection counts as big data. The book’s examples include worldwide mobile traffic and tens of thousands of exabytes.",
+  "pg": "Unit 01, 3",
+  "qt": "…volume refers to a large amount of data."
+ },
+ {
+  "tp": "Lệnh HDFS",
+  "t": "Which command verifies whether Hadoop processes like NameNode and DataNode are running?",
+  "o": [
+   "jps to display Java Virtual Machine process status",
+   "hadoop fs -ls to check directories and their permissions",
+   "hadoop fs -test to confirm file system path existence",
+   "hadoop fs -du to measure directory storage space usage"
+  ],
+  "a": 0,
+  "code": 1,
+  "e": "<code>jps</code> (Java Virtual Machine Process Status Tool) liệt kê tiến trình JVM. Giáo trình dùng nó để xem NameNode, DataNode, ResourceManager và NodeManager đã chạy chưa. <code>hadoop fs -ls</code>, <code>-test</code> và <code>-du</code> thao tác trên file HDFS, không liệt kê daemon.",
+  "en": "<code>jps</code> (Java Virtual Machine Process Status Tool) lists JVM processes. The book uses it to see whether the NameNode, DataNode, ResourceManager, and NodeManager are running. <code>hadoop fs -ls</code>, <code>-test</code>, and <code>-du</code> work on HDFS files; they do not list daemons.",
+  "pg": "Unit 06, 130",
+  "qt": "Java Virtual Machine Process Status Tool."
+ },
+ {
+  "tp": "MapReduce",
+  "t": "Why was MapReduce considered a breakthrough in Big Data processing?",
+  "o": [
+   "It eliminates the need for storing data by streaming everything directly to users",
+   "It allows data analysis to be performed sequentially on a single high-end server",
+   "It enables parallel computation of data across distributed clusters of machines",
+   "It converts unstructured data into structured format without human involvement"
+  ],
+  "a": 2,
+  "e": "MapReduce cho phép xử lý dữ liệu song song trên cụm máy: chia job thành map task và reduce task, chạy trên nhiều DataNode, rồi gộp kết quả. Bước đột phá là tính toán phân tán, không phải bỏ lưu trữ, chạy tuần tự một máy, hay tự biến dữ liệu phi cấu trúc thành có cấu trúc.",
+  "en": "MapReduce processes data in parallel across a cluster: a job is split into map tasks and reduce tasks, they run on many DataNodes, and the results are combined. The breakthrough is distributed computation, not the removal of storage, sequential execution on one machine, or an automatic conversion of unstructured data.",
+  "pg": "Unit 05, 88",
+  "qt": "…processed in parallel with others."
+ },
+ {
+  "tp": "Hadoop",
+  "t": "Which feature of Hadoop components enables organizations to swap MapReduce with engines like Apache Spark?",
+  "o": [
+   "The centralized control of block size configuration for cluster optimization",
+   "The redundancy of secondary metadata storage in standby NameNodes",
+   "The replication factor applied uniformly across metadata and data nodes",
+   "The decoupled architecture separating computation, storage, and scheduling"
+  ],
+  "a": 3,
+  "e": "Hadoop tách ba lớp: HDFS lưu trữ, MapReduce là engine xử lý theo lô, YARN quản lý tài nguyên. Vì tính toán không dính cứng vào lưu trữ và lịch, engine xử lý có thể đổi. Hive cũng cho đổi execution engine sang Tez hoặc Spark bằng <code>set hive.execution.engine</code>.",
+  "en": "Hadoop separates three layers: HDFS stores data, MapReduce is the batch engine, and YARN manages resources. Because computation is not welded to storage and scheduling, the processing engine can be swapped. Hive also lets you change the execution engine to Tez or Spark with <code>set hive.execution.engine</code>.",
+  "pg": "Unit 07, 139; Unit 11, 214",
+  "qt": "…batch processing engine - MapReduce and a resource management layer - YARN."
+ },
+ {
+  "tp": "Hadoop",
+  "t": "Which feature allows Hadoop to store large volumes of data more efficiently than traditional databases?",
+  "o": [
+   "It limits storage to structured data formats such as rows and columns",
+   "It distributes data across clusters of commodity hardware using HDFS",
+   "It uses specialized high-cost servers designed for structured data storage",
+   "It relies on manual replication to prevent data loss across multiple servers"
+  ],
+  "a": 1,
+  "e": "HDFS chia dữ liệu thành các chunk và trải trên cụm máy thông thường, rẻ và dễ thêm node khi dữ liệu tăng. Nhân bản là tự động. Hadoop không giới hạn dữ liệu dạng bảng và không dựa vào máy chủ đắt tiền.",
+  "en": "HDFS splits data into chunks and spreads them across a cluster of ordinary machines, which are cheap and easy to extend as the data grows. Replication is automatic. Hadoop is not limited to tables and does not depend on expensive servers.",
+  "pg": "Unit 05, 88-89",
+  "qt": "…clusters of commodity servers."
+ },
+ {
+  "tp": "MapReduce",
+  "t": "What core idea lets MapReduce “hide” most distributed-systems complexity from the programmer?",
+  "o": [
+   "A single massive thread that executes all tasks in strict sequence",
+   "A fixed cluster image that disallows any configuration changes",
+   "A GUI-only workflow that eliminates any need to write source code",
+   "A simple map/reduce API while the framework handles parallelism and failures"
+  ],
+  "a": 3,
+  "e": "Lập trình viên viết hàm map và reduce trong một mô hình lập trình đơn giản. Framework lo chia dữ liệu, chạy song song, shuffle, và chuyển job sang node khác khi có máy hỏng. Không có một luồng tuần tự khổng lồ, cũng không bắt mọi việc làm trên giao diện.",
+  "en": "The programmer writes map and reduce functions in a simple programming model. The framework splits the data, runs tasks in parallel, shuffles, and moves a job to another node when a machine fails. There is no single giant sequential thread, and the work is not done only through a GUI.",
+  "pg": "Unit 05, 88",
+  "qt": "…simple programming models."
+ },
+ {
+  "tp": "Hive",
+  "t": "Which statement best reflects Hive’s relationship to data storage?",
+  "o": [
+   "Persists results only in local FS while schemas live in external catalogs",
+   "HDFS/HBase/S3",
+   "Stores data directly inside the Metastore’s RDBMS tables for faster scans",
+   "Requires a proprietary warehouse FS layer separate from Hadoop"
+  ],
+  "a": 1,
+  "e": "Hive không tự lưu dữ liệu. Dữ liệu nằm trên HDFS, HBase hoặc S3; Hive tạo bảng trỏ tới vị trí đó. Metastore (thường là RDBMS) chỉ giữ metadata: tên bảng, cột, kiểu, partition. Schema tách khỏi dữ liệu, không nằm chung file kết quả trên đĩa local.",
+  "en": "Hive does not store the data itself. The data lives on HDFS, HBase, or S3, and Hive creates tables that point at that location. The metastore (usually an RDBMS) keeps only metadata: table names, columns, types, and partitions. The schema is separate from the data and is not the result files on a local disk.",
+  "pg": "Unit 11, 215",
+  "qt": "HDFS, HBase, or S3. Hive will create tables that point to the location of the data in any of the above storage systems, and the data will be accessed from there."
+ },
+ {
+  "tp": "Hive",
+  "t": "Which workload orientation best describes Hive’s original design goal?",
+  "o": [
+   "OLAP",
+   "Real-time key-value store optimized for point reads and writes",
+   "CEP engine for event streams with sliding-window joins",
+   "OLTP with row-level transactions and sub-second latency"
+  ],
+  "a": 0,
+  "e": "Giáo trình nói Hive được thiết kế cho OLAP và cung cấp HiveQL giống SQL để phân tích dữ liệu lớn. Hive không phải cơ sở OLTP, không cập nhật từng dòng theo thời gian thực, không phải kho key-value, và không phải engine CEP trên luồng sự kiện.",
+  "en": "The book says Hive was designed for OLAP and provides HiveQL, a SQL-like language, for analyzing large data. Hive is not an OLTP store, does not update individual rows in real time, is not a key-value store, and is not a CEP engine over event streams.",
+  "pg": "Unit 05, 94",
+  "qt": "…designed for OLAP. It provides SQL type language for querying called HiveQL or HQL."
+ },
+ {
+  "tp": "HDFS",
+  "t": "Why does Hadoop assign the task of data storage primarily to DataNodes instead of the NameNode?",
+  "o": [
+   "To prevent a single point of failure from controlling both data and metadata",
+   "To balance I/O load across multiple nodes rather than concentrating on one",
+   "To separate computation scheduling from data management responsibilities",
+   "To allow distributed replication and recovery processes to work efficiently"
+  ],
+  "a": 1,
+  "e": "NameNode chỉ giữ cây thư mục và metadata trong bộ nhớ, không giữ dữ liệu file. Dữ liệu nghiệp vụ nằm trên các DataNode, nơi thực sự đọc, ghi và xử lý, nên I/O được trải ra nhiều máy thay vì dồn vào một NameNode. NameNode cần máy mạnh về RAM; DataNode cần nhiều đĩa.",
+  "en": "The NameNode keeps the directory tree and metadata in memory and does not keep the file bytes. Business data sits on the DataNodes, which actually read, write, and process it, so I/O is spread across many machines instead of piled onto one NameNode. The NameNode needs RAM; a DataNode needs disks.",
+  "pg": "Unit 06, 129",
+  "qt": "Actually stores Business data."
+ },
+ {
+  "tp": "Hadoop",
+  "t": "Which advantage makes Hadoop especially reliable for managing massive datasets?",
+  "o": [
+   "It stores multiple copies of data and redirects jobs if nodes fail",
+   "It relies on proprietary hardware that guarantees uninterrupted operations",
+   "It avoids distributing data by keeping it centralized on one server",
+   "It processes queries only after preprocessing structured datasets"
+  ],
+  "a": 0,
+  "e": "Fault tolerance của Hadoop: nhiều bản sao dữ liệu được lưu tự động. Nếu một node chết, job được chuyển sang node khác để tính toán phân tán không đổ. Phần cứng là máy thông thường, dữ liệu thì được phân tán chứ không gom một server.",
+  "en": "Hadoop’s fault tolerance stores multiple copies of the data automatically. If a node goes down, jobs are redirected to other nodes so the distributed computation does not fail. The hardware is ordinary machines, and the data is distributed rather than kept on one server.",
+  "pg": "Unit 05, 89",
+  "qt": "…automatically redirected to other nodes to make sure the distributed computing does not fail."
+ },
+ {
+  "tp": "HDFS",
+  "t": "In HDFS, why are data blocks typically replicated across multiple DataNodes?",
+  "o": [
+   "To increase reliability by ensuring data remains available despite node failures",
+   "To improve query response time by storing precomputed indexes in each replica",
+   "To enhance encryption by distributing fragments of data across different racks",
+   "To reduce the need for NameNode communication when clients request metadata"
+  ],
+  "a": 0,
+  "e": "Mỗi block được nhân bản (mặc định 3) và đặt trên các DataNode khác nhau, ưu tiên khác rack. Nếu DataNode hoặc cả rack hỏng, block vẫn đọc được từ bản sao. Nhân bản phục vụ độ tin cậy và sẵn sàng, không phải để nhét chỉ mục tính sẵn hay để mã hóa.",
+  "en": "Each block is replicated (3 by default) and placed on different DataNodes, preferably on another rack. If a DataNode or a whole rack fails, the block can still be read from a replica. Replication is for reliability and availability, not for precomputed indexes or for encryption.",
+  "pg": "Unit 07, 149",
+  "qt": "…duplicate copies of each block."
+ },
+ {
+  "tp": "Big Data",
+  "t": "Which characteristic of Big Data emphasizes the diversity of data types, including structured, semi-structured, and unstructured data?",
+  "o": [
+   "Veracity",
+   "Variety",
+   "Volume",
+   "Velocity"
+  ],
+  "a": 1,
+  "e": "Variety nhấn mạnh dữ liệu nhiều kiểu: có cấu trúc, bán cấu trúc và phi cấu trúc. Volume là kích thước, Velocity là tốc độ phát sinh và xử lý, Veracity là chất lượng dữ liệu.",
+  "en": "Variety is the point about many kinds of data: structured, semi-structured, and unstructured. Volume is size, Velocity is the speed of creation and processing, and Veracity is data quality.",
+  "pg": "Unit 01, 3",
+  "qt": "From organised, quantitative data in traditional databases to unstructured text documents, emails, movies, audios, stock ticker data, and financial transactions, data comes in a variety of formats."
+ },
+ {
+  "tp": "Data model",
+  "t": "Which type of data model is primarily concerned with concepts like entities, attributes, and relationships?",
+  "o": [
+   "Hierarchical data model",
+   "Conceptual data model",
+   "Physical data model",
+   "Logical data model"
+  ],
+  "a": 1,
+  "e": "Giáo trình: mô hình đơn giản nhất gồm thực thể và quan hệ; khi chi tiết hơn thì thêm thuộc tính, miền, ràng buộc và khóa. Đó là lớp khái niệm, trừu tượng hóa sự vật thật. Thiết kế logic sau đó mới được chuyển thành mô hình vật lý (thiết bị lưu, cơ sở dữ liệu, file). Mô hình phân cấp là một cách cài đặt cụ thể, không phải lớp khái niệm.",
+  "en": "The book says the simplest model consists of entities and relationships, and that further detail adds attributes, domains, constraints, and keys. That is the conceptual layer, an abstraction of real things. Logical designs are then translated into physical models (devices, databases, files). A hierarchical model is one concrete implementation, not that conceptual layer. The book does not use the label “conceptual data model” itself.",
+  "pg": "Unit 03, 39-40",
+  "qt": "…simplest data model consists of entities and relationships."
+ },
+ {
+  "tp": "MapReduce",
+  "t": "What is the practical role of “input splits” at the start of a MapReduce job?",
+  "o": [
+   "They pre-aggregate all keys to reduce reducer work to zero",
+   "They encrypt each record to protect confidentiality at rest",
+   "They partition large inputs into chunks that mappers can process in parallel",
+   "They replace the need for a file system metadata service entirely"
+  ],
+  "a": 2,
+  "e": "Đầu vào job được chia thành các mẩu kích thước cố định gọi là input split. Mỗi split có một map task chạy hàm map trên từng bản ghi, và task đó chạy trên DataNode đang giữ dữ liệu. Split không gom key trước, không mã hóa bản ghi, và không thay NameNode.",
+  "en": "A job’s input is divided into fixed-size pieces called input splits. Each split gets one map task that runs the map function on every record, and that task runs on the DataNode holding the data. A split does not pre-aggregate keys, does not encrypt records, and does not replace the NameNode.",
+  "pg": "Unit 07, 144",
+  "qt": "…called input splits. 3. One map task which runs a user-defined map function for each record in the input split is created for each input split."
+ }
+];
+
+const KEY="bigdata-quiz-v1";
+const LETTERS=["a","b","c","d"];
+let S = {order:Q.map((_,i)=>i), ans:{}, flags:{}, pos:0, shuffleOpts:false, optOrder:{}, subset:null, lang:"vi"};
+try{ const raw=localStorage.getItem(KEY); if(raw){ const p=JSON.parse(raw); if(p && Array.isArray(p.order)) S=Object.assign(S,p);} }catch(e){}
+if(S.lang!=="en") S.lang="vi";
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} }
+
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function list(){ return S.subset || S.order; }
+function optOrderFor(qi){
+  if(!S.shuffleOpts) return [0,1,2,3];
+  if(!S.optOrder[qi]) S.optOrder[qi]=shuffle([0,1,2,3]);
+  return S.optOrder[qi];
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function render(){
+  const L=list();
+  if(S.pos>=L.length){ renderResult(); renderGrid(); renderStats(); return; }
+  const qi=L[S.pos], q=Q[qi], picked=S.ans[qi], done=picked!==undefined;
+  const ord=optOrderFor(qi);
+  let h=`<div class="qcard"><div class="qhead"><span class="qnum">Câu ${qi+1}</span><span class="topic">${q.tp}</span>`;
+  if(S.subset) h+=`<span class="topic">Ôn lại ${S.pos+1}/${L.length}</span>`;
+  h+=`<button class="flag" id="btnFlag" type="button" aria-pressed="${!!S.flags[qi]}">${S.flags[qi]?"● Đã đặt cờ":"Đặt cờ"}</button></div>`;
+  h+=`<p class="qtext">${esc(q.t)}</p><div class="opts" role="group" aria-label="Các đáp án">`;
+  ord.forEach((oi,k)=>{
+    let cls="opt"+(q.code?" code":""), mark="";
+    if(done){
+      if(oi===q.a){cls+=" correct";mark="✓";}
+      else if(oi===picked){cls+=" wrong";mark="✗";}
+      else cls+=" dim";
+    }
+    h+=`<button type="button" class="${cls}" data-oi="${oi}" ${done?"disabled":""}><span class="key">${LETTERS[k]}</span><span class="txt">${esc(q.o[oi])}</span>${mark?`<span class="mark">${mark}</span>`:""}</button>`;
+  });
+  h+=`</div>`;
+  if(done){
+    const ok=picked===q.a, letter=LETTERS[ord.indexOf(q.a)], vi=S.lang!=="en";
+    const verdict=ok ? (vi?"Chính xác.":"Correct.") : (vi?"Chưa đúng. Đáp án đúng là "+letter.toUpperCase()+".":"Not quite. The correct answer is "+letter.toUpperCase()+".");
+    const body=vi ? q.e : (q.en||q.e);
+    h+=`<div class="explain ${ok?"ok":"bad"}"><div class="explain-top"><div class="verdict">${verdict}</div>`;
+    h+=`<div class="lang mini" role="group" aria-label="${vi?"Ngôn ngữ giải thích":"Explanation language"}"><button class="btn" id="langViQ" type="button" aria-pressed="${vi}">VI</button><button class="btn" id="langEnQ" type="button" aria-pressed="${!vi}">EN</button></div></div>`;
+    h+=`${body}${q.n?`<div class="note">${vi?"Lưu ý: ":"Note: "}${q.n}</div>`:""}`;
+    if(q.pg) h+=`<div class="src"><b>${vi?"Nguồn":"Source"}:</b> Introduction to Big Data · ${q.pg.replace(/, (?=\d)/g, ", "+(vi?"tr. ":"pp. "))}</div>`;
+    if(q.qt) h+=`<div class="src quote">${vi?"Đoạn":"Passage"}: “${esc(q.qt)}”</div>`;
+    h+=`</div>`;
+  }
+  h+=`<div class="nav"><button class="btn" id="btnPrev" type="button" ${S.pos===0?"disabled":""}>← Câu trước</button><span class="grow"></span>`;
+  h+= S.pos===L.length-1 ? `<button class="btn primary" id="btnNext" type="button">Xem kết quả</button>` : `<button class="btn primary" id="btnNext" type="button">Câu tiếp →</button>`;
+  h+=`</div><div class="hint">Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> hoặc <kbd>1</kbd>–<kbd>4</kbd> để chọn, <kbd>←</kbd> <kbd>→</kbd> để chuyển câu, <kbd>F</kbd> để đặt cờ.</div></div>`;
+  $("stage").innerHTML=h;
+  $("stage").querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(qi,+b.dataset.oi));
+  $("btnFlag").onclick=()=>{S.flags[qi]=!S.flags[qi];save();render();};
+  if($("langViQ")) $("langViQ").onclick=()=>setLang("vi");
+  if($("langEnQ")) $("langEnQ").onclick=()=>setLang("en");
+  $("btnPrev").onclick=()=>go(S.pos-1);
+  $("btnNext").onclick=()=>go(S.pos+1);
+  renderGrid(); renderStats();
+}
+
+function choose(qi,oi){ if(S.ans[qi]!==undefined) return; S.ans[qi]=oi; save(); render(); }
+function go(p){ const L=list(); S.pos=Math.max(0,Math.min(p,L.length)); save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+
+function renderGrid(){
+  const L=list(), cur=L[S.pos];
+  $("grid").innerHTML=L.map((qi,p)=>{
+    const a=S.ans[qi]; let c="cell";
+    if(a!==undefined) c+= a===Q[qi].a?" ok":" bad";
+    if(p===S.pos) c+=" cur";
+    if(S.flags[qi]) c+=" flagged";
+    return `<button type="button" class="${c}" data-p="${p}" aria-label="Câu ${qi+1}">${qi+1}</button>`;
+  }).join("");
+  $("grid").querySelectorAll(".cell").forEach(b=>b.onclick=()=>go(+b.dataset.p));
+}
+function counts(ids){ let ok=0,bad=0; ids.forEach(qi=>{const a=S.ans[qi]; if(a===undefined)return; a===Q[qi].a?ok++:bad++;}); return {ok,bad,done:ok+bad}; }
+function renderStats(){
+  const L=list(), c=counts(L);
+  $("sDone").textContent=`${c.done}/${L.length}`; $("sOk").textContent=c.ok; $("sBad").textContent=c.bad;
+  $("bar").style.width=(c.done/L.length*100)+"%";
+  $("btnRetryWrong").disabled = !Q.some((q,i)=>S.ans[i]!==undefined && S.ans[i]!==q.a) && !S.subset;
+  $("btnRetryWrong").textContent = S.subset ? "Quay lại đủ " + Q.length + " câu" : "Làm lại các câu sai";
+  $("btnFlagged").disabled = !Object.values(S.flags).some(Boolean) || !!S.subset;
+  $("optShuffle").checked=S.shuffleOpts;
+  syncLang();
+}
+function renderResult(){
+  const L=list(), c=counts(L), pct=Math.round(c.ok/L.length*100), score=(c.ok/L.length*10).toFixed(1);
+  const R=60, C=2*Math.PI*R;
+  const wrong=L.filter(qi=>S.ans[qi]!==undefined && S.ans[qi]!==Q[qi].a);
+  $("stage").innerHTML=`<div class="result">
+    <svg class="ring" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--ok)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 70 70)"/><text x="70" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="var(--fg)" font-family="Be Vietnam Pro, system-ui, sans-serif">${pct}%</text></svg>
+    <div class="big">${score}<span style="font-size:22px;color:var(--muted)"> / 10</span></div>
+    <p>Đúng ${c.ok} · Sai ${c.bad} · Bỏ qua ${L.length-c.done} trên ${L.length} câu${S.subset?" (vòng ôn lại)":""}.</p>
+    <div class="nav">${wrong.length?`<button class="btn primary" id="rWrong" type="button">Làm lại ${wrong.length} câu sai</button>`:""}<button class="btn" id="rReview" type="button">Xem lại từ câu 1</button></div></div>`;
+  if($("rWrong")) $("rWrong").onclick=()=>startSubset(wrong);
+  $("rReview").onclick=()=>go(0);
+}
+function startSubset(ids){ ids.forEach(qi=>delete S.ans[qi]); S.subset=ids.slice(); S.pos=0; save(); render(); }
+
+function setLang(lang){ if(S.lang===lang) return; S.lang=lang; save(); render(); }
+function syncLang(){
+  const en=S.lang==="en";
+  if($("langVi")){ $("langVi").setAttribute("aria-pressed", String(!en)); $("langEn").setAttribute("aria-pressed", String(en)); }
+}
+$("langVi").onclick=()=>setLang("vi");
+$("langEn").onclick=()=>setLang("en");
+$("optShuffle").onchange=e=>{S.shuffleOpts=e.target.checked; S.optOrder={}; save(); render();};
+$("btnShuffleQ").onclick=()=>{ if(S.subset) S.subset=shuffle(S.subset); else S.order=shuffle(S.order); S.pos=0; save(); render(); };
+$("btnRetryWrong").onclick=()=>{
+  if(S.subset){ S.subset=null; S.pos=0; save(); render(); return; }
+  startSubset(S.order.filter(qi=>S.ans[qi]!==undefined && S.ans[qi]!==Q[qi].a));
+};
+$("btnFlagged").onclick=()=>{ const ids=S.order.filter(qi=>S.flags[qi]); if(ids.length) startSubset(ids); };
+function bindReset(){
+  $("btnReset").onclick=()=>{
+    $("resetBox").innerHTML=`<div class="confirm">Xóa toàn bộ câu đã làm? <button class="btn" id="rsYes" type="button">Xóa</button><button class="btn" id="rsNo" type="button">Hủy</button></div>`;
+    $("rsYes").onclick=()=>{ S={order:Q.map((_,i)=>i),ans:{},flags:{},pos:0,shuffleOpts:S.shuffleOpts,optOrder:{},subset:null,lang:S.lang}; save(); restoreReset(); render(); };
+    $("rsNo").onclick=restoreReset;
+  };
+}
+function restoreReset(){ $("resetBox").innerHTML=`<button class="btn" id="btnReset" type="button">Làm lại từ đầu</button>`; bindReset(); }
+bindReset();
+
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"||e.metaKey||e.ctrlKey||e.altKey) return;
+  const L=list(); if(S.pos>=L.length){ if(e.key==="ArrowLeft") go(S.pos-1); return; }
+  const k=e.key.toLowerCase(), qi=L[S.pos];
+  let idx="abcd".indexOf(k); if(idx<0) idx="1234".indexOf(k);
+  if(idx>=0 && k.length===1){ choose(qi, optOrderFor(qi)[idx]); }
+  else if(e.key==="ArrowRight") go(S.pos+1);
+  else if(e.key==="ArrowLeft") go(S.pos-1);
+  else if(k==="f"){ S.flags[qi]=!S.flags[qi]; save(); render(); }
+});
+render();
+</script>
+
+</body></html>
