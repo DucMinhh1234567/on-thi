@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tóm tắt tự luận Big Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Same system as the other Big Data pages: sticky header + progress bar; content column + sticky outline (stacks on phone). */
+:root{
+  --bg:#eef2f2; --surface:#ffffff; --surface-2:#f5f8f8; --line:#d5dfe0; --fg:#14262a; --muted:#5b7074;
+  --accent:#00818a; --accent-ink:#ffffff; --accent-soft:#dbeff0;
+  --ok:#1f8a4c; --ok-soft:#e1f4e8; --warn:#a16207; --warn-soft:#fbf1dc;
+  --font-ui:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius:12px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1719; --surface:#152225; --surface-2:#1a2a2e; --line:#2a3e42; --fg:#e3eeef; --muted:#93a9ad;
+  --accent:#2bb5bd; --accent-ink:#06191b; --accent-soft:#163c40;
+  --ok:#4ccb7f; --ok-soft:#163626; --warn:#e2b04a; --warn-soft:#3a2f17; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0e1719; --surface:#152225; --surface-2:#1a2a2e; --line:#2a3e42; --fg:#e3eeef; --muted:#93a9ad;
+  --accent:#2bb5bd; --accent-ink:#06191b; --accent-soft:#163c40;
+  --ok:#4ccb7f; --ok-soft:#163626; --warn:#e2b04a; --warn-soft:#3a2f17; color-scheme:dark }
+
+*{box-sizing:border-box}
+html{scroll-padding-top:96px;scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.6}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:13px;background:var(--surface-2);border:1px solid var(--line);padding:0 5px;border-radius:5px;overflow-wrap:anywhere}
+
+header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1120px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand small{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.brand h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.hright{display:flex;align-items:center;gap:18px;margin-left:auto}
+.stat{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.stat b{font-size:17px;font-weight:700;color:var(--ok)}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.lang{display:flex;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.lang button{border:0;background:none;padding:5px 11px;border-radius:7px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+.lang button:hover{color:var(--fg)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.bar{height:4px;background:var(--line);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width .3s}
+
+main{max-width:1120px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)} aside{display:none}}
+#content{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;min-width:0}
+@media (max-width:600px){.card{padding:16px}}
+.intro{display:flex;gap:16px;align-items:flex-start}
+.intro p{margin:0;text-wrap:pretty}
+.intro .big{flex:none;font-size:34px;font-weight:800;color:var(--accent);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.intro .big small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+@media (max-width:600px){.intro{flex-direction:column;gap:10px}.intro .big{display:flex;align-items:baseline;gap:10px}.intro .big small{margin-top:0}}
+
+.shead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.snum{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:2px 9px;border-radius:999px;font-family:var(--font-mono)}
+.tag.hot{color:var(--warn);border-color:var(--warn);background:var(--warn-soft);font-family:var(--font-ui);font-weight:600}
+.done{margin-left:auto;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--muted)}
+.done:hover{border-color:var(--ok)}
+.done[aria-pressed="true"]{color:#fff;background:var(--ok);border-color:var(--ok)}
+.card.learned{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+h2.stitle{margin:0 0 10px;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.35;text-wrap:balance}
+h3.sub{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+
+ul.pts{margin:0;padding-left:20px}
+ul.pts>li{margin-bottom:7px}
+ul.pts>li::marker{color:var(--accent)}
+ul.pts ul{margin:5px 0 0;padding-left:18px}
+ul.pts ul li{margin-bottom:4px}
+ol.steps{margin:0;padding-left:22px} ol.steps li{margin-bottom:6px} ol.steps li::marker{color:var(--accent);font-weight:700}
+.note{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:14px}
+.note b{color:var(--warn)}
+
+.tbl{overflow-x:auto;margin:4px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tbody th{font-weight:600;color:var(--muted);white-space:nowrap;background:var(--surface-2)}
+
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.chip b{display:block;font-size:17px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.3}
+.chip span{font-size:13px;color:var(--muted)}
+
+/* Bilingual: one language at a time, or both (Vietnamese first, English muted underneath). */
+body[data-lang="vi"] .en, body[data-lang="en"] .vi{display:none}
+body[data-lang="both"] .en{display:block;color:var(--muted);font-size:.92em;font-style:italic;margin-top:2px}
+body[data-lang="both"] h2 .en, body[data-lang="both"] h3 .en{font-style:normal;font-weight:600;font-size:.8em}
+body[data-lang="both"] .chip span.en, body[data-lang="both"] th .en{font-size:.88em}
+body[data-lang="both"] .lead .en{margin-top:6px}
+body[data-lang="both"] .done .en, body[data-lang="both"] .tag .en, body[data-lang="both"] .big small .en{display:none}
+
+aside{position:sticky;top:96px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.panel h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.toc{display:flex;flex-direction:column;gap:2px}
+.toc a{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.35}
+.toc a:hover{background:var(--surface-2)}
+.toc a.cur{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.toc a i{font-style:normal;font-family:var(--font-mono);font-size:12px;color:var(--muted);flex:none;width:18px}
+.toc a.learned i{color:var(--ok)}
+.toc a.learned i::before{content:"✓"}
+.toc a.learned i span{display:none}
+.toc .en{font-style:normal!important}
+.toc-actions{margin-top:10px;display:flex;gap:8px}
+.toc-actions button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.toc-actions button:hover{border-color:var(--accent);color:var(--fg)}
+</style>
+</head>
+<body data-lang="vi">
+<header>
+  <div class="hwrap">
+    <div class="brand"><small id="kicker">Tóm tắt · 30 câu tự luận</small><h1 id="title">Tóm tắt tự luận Big Data</h1></div>
+    <div class="hright">
+      <div class="stat"><b id="sDone">0/8</b><span id="sLbl">Đã học</span></div>
+      <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
+        <button type="button" data-lang="vi" aria-pressed="true">VI</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="both" aria-pressed="false">VI + EN</button>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><i id="bar" style="width:0"></i></div>
+</header>
+
+<main>
+  <div id="content"></div>
+  <aside>
+    <div class="panel">
+      <h2 id="tocTitle">Mục lục</h2>
+      <nav class="toc" id="toc"></nav>
+      <div class="toc-actions"><button type="button" id="btnClear">Bỏ đánh dấu</button></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* Every text is a [Vietnamese, English] pair. Inline HTML (<b>, <code>) is allowed. */
+const SECTIONS = [
+{ id:"s1", q:"Q1–Q3", t:["Lưu trữ phân tán & khả năng mở rộng","Distributed storage & scalability"], blocks:[
+  {ul:[
+    [["<b>File system:</b> chương trình quản lý cách dữ liệu được lưu, truy xuất và tổ chức thành file/thư mục trên <b>một máy</b>.",
+      "<b>File system:</b> the program that controls how data is stored, retrieved and organised into files and folders on <b>a single machine</b>."]],
+    [["<b>DFS (Distributed File System):</b> nhiều máy cùng chia sẻ file qua mạng.","<b>DFS (Distributed File System):</b> many hosts share files over a network."],[
+      ["Dữ liệu chia thành <b>block</b>, rải lên nhiều node và được <b>sao chép (replicate)</b>.","Data is split into <b>blocks</b>, spread over many nodes and <b>replicated</b>."],
+      ["Ưu điểm: xử lý song song, chịu lỗi, dễ mở rộng, sẵn sàng cao.","Benefits: parallel processing, fault tolerance, easy scaling, high availability."],
+      ["Hai thành phần: <b>namespace</b> (trong suốt về vị trí) và <b>replication</b> (dư thừa).","Two components: <b>namespace</b> (location transparency) and <b>replication</b> (redundancy)."],
+      ["Nhược điểm: bảo mật kém hơn, có thể mất dữ liệu khi truyền qua mạng, xử lý CSDL phức tạp hơn.","Drawbacks: weaker security, possible data loss in transit, more complex database handling."]]],
+    [["<b>Scalability:</b> khả năng tăng/giảm hiệu năng và chi phí theo nhu cầu.","<b>Scalability:</b> the ability to grow or shrink performance and cost as demand changes."],[
+      ["Big Data tăng mạnh theo <b>3V: Volume, Velocity, Variety</b>, nên một máy chủ không gánh nổi.","Big Data grows fast in the <b>3Vs: Volume, Velocity, Variety</b>, so one server is quickly overwhelmed."],
+      ["Thêm/bớt node, rack hoặc tài nguyên cloud theo nhu cầu. Ví dụ: Hadoop mở rộng từ 1 lên hàng nghìn máy.","Add or release nodes, racks or cloud resources on demand. Example: Hadoop scales from one server to thousands."]]]
+  ]}
+]},
+{ id:"s2", q:"Q4–Q6", t:["Mô hình dữ liệu & kho dữ liệu","Data models & data stores"], blocks:[
+  {ul:[
+    [["<b>Data model:</b> cách tổ chức và cấu trúc dữ liệu. Cơ bản gồm <b>entity</b> và <b>relationship</b>, rồi thêm thuộc tính, ràng buộc, khóa, cardinality.",
+      "<b>Data model:</b> how data is organised and structured. At its simplest: <b>entities</b> and <b>relationships</b>, then attributes, constraints, keys and cardinality."]],
+    [["Mô hình tốt mang lại 4 lợi ích: <b>hiệu năng, chi phí, hiệu quả, chất lượng</b>.","A good model brings 4 benefits: <b>performance, cost, efficiency, quality</b>."]],
+    [["Mô hình Big Data nên <b>mở và linh hoạt</b>, không khóa cứng schema.","A Big Data model should be <b>open and flexible</b>, not a rigid schema."]]
+  ]},
+  {table:{head:[["","" ],["Data Warehouse","Data Warehouse"],["Data Mart","Data Mart"],["Data Lake","Data Lake"]], rows:[
+    [["Phạm vi","Scope"],["Toàn tổ chức","Whole organisation"],["1 phòng ban / chủ đề","One department / subject"],["Toàn tổ chức","Whole organisation"]],
+    [["Dữ liệu","Data"],["Đã làm sạch, có cấu trúc","Cleaned, structured"],["Tập con đã tổng hợp","Summarised subset"],["<b>Thô</b>, giữ định dạng gốc","<b>Raw</b>, native format"]],
+    [["Schema","Schema"],["Định nghĩa trước","Defined up front"],["Định nghĩa trước","Defined up front"],["Không cần trước (schema-on-read)","Not needed up front (schema-on-read)"]],
+    [["Mục đích","Purpose"],["Báo cáo, BI, “nguồn sự thật duy nhất”","Reporting, BI, “single source of truth”"],["Truy cập nhanh cho một nhóm","Fast access for one group"],["ML, big data, phân tích thời gian thực","ML, big data, real-time analytics"]]
+  ]}},
+  {ul:[
+    [["<b>3 loại data mart:</b>","<b>3 types of data mart:</b>"],[
+      ["<b>Phụ thuộc</b> (dependent): lấy dữ liệu từ data warehouse có sẵn.","<b>Dependent:</b> drawn from an existing data warehouse."],
+      ["<b>Độc lập</b> (independent): lấy từ nguồn vận hành hoặc nguồn ngoài.","<b>Independent:</b> drawn from operational or external sources."],
+      ["<b>Lai</b> (hybrid): kết hợp cả hai.","<b>Hybrid:</b> combines both."]]]
+  ]},
+  {note:["<b>Rủi ro:</b> data lake không có danh mục, bảo mật và quản trị sẽ thành <b>data swamp</b> (đầm lầy dữ liệu).","<b>Risk:</b> a data lake without cataloguing, security and governance turns into a <b>data swamp</b>."]}
+]},
+{ id:"s3", q:"Q7–Q9", t:["Cơ sở dữ liệu NoSQL","NoSQL databases"], blocks:[
+  {ul:[
+    [["<b>NoSQL</b> = “Not only SQL”: CSDL phi quan hệ, không cần schema cố định, theo <b>BASE</b> thay cho ACID.","<b>NoSQL</b> = “Not only SQL”: non-relational databases with no fixed schema, following <b>BASE</b> instead of ACID."]],
+    [["Hữu ích cho Big Data vì RDBMS không xử lý tốt dữ liệu khổng lồ, tăng nhanh, không đồng nhất và rất đắt ở quy mô lớn.","Useful for Big Data because an RDBMS struggles with huge, fast-growing, heterogeneous data and becomes very expensive at scale."]],
+    [["Phân tán, <b>mở rộng chiều ngang</b>; ghi nối thêm (append), hợp với cơ chế <b>ghi một lần, đọc nhiều lần</b> của Hadoop.","Distributed and <b>horizontally scalable</b>; append-only writes fit Hadoop’s <b>write-once, read-many</b> model."]]
+  ]},
+  {table:{head:[["",""],["RDBMS","RDBMS"],["NoSQL","NoSQL"]], rows:[
+    [["Schema","Schema"],["Bảng, cố định, dùng SQL","Tables, fixed, uses SQL"],["Linh hoạt / không cần schema","Flexible / schema-less"]],
+    [["Giao dịch","Transactions"],["<b>ACID</b> (Atomicity, Consistency, Isolation, Durability)","<b>ACID</b> (Atomicity, Consistency, Isolation, Durability)"],["<b>BASE</b>, nhất quán sau cùng","<b>BASE</b>, eventually consistent"]],
+    [["Mở rộng","Scaling"],["<b>Chiều dọc</b> (máy mạnh hơn)","<b>Vertical</b> (bigger server)"],["<b>Chiều ngang</b> (thêm máy thường)","<b>Horizontal</b> (more commodity machines)"]],
+    [["Phù hợp","Best for"],["Dữ liệu giao dịch cần chính xác","Transactional data needing accuracy"],["Big Data khối lượng lớn, đa dạng","Large, varied Big Data"]]
+  ]}},
+  {sub:["4 loại NoSQL kèm ví dụ — phải thuộc","The 4 NoSQL types with examples — memorise"]},
+  {table:{head:[["Loại","Type"],["Lưu gì","Stores"],["Ví dụ","Example"]], rows:[
+    [["Key-value","Key-value"],["Cặp khóa – giá trị (session, giỏ hàng)","Key–value pairs (sessions, shopping carts)"],["<b>Redis</b>, DynamoDB, Riak","<b>Redis</b>, DynamoDB, Riak"]],
+    [["Document","Document"],["Tài liệu JSON","JSON documents"],["<b>MongoDB</b>, CouchDB","<b>MongoDB</b>, CouchDB"]],
+    [["Column-family","Column-family"],["Cột và họ cột","Columns and column families"],["<b>HBase</b>, Cassandra, BigTable","<b>HBase</b>, Cassandra, BigTable"]],
+    [["Graph","Graph"],["Nút và cạnh (mạng xã hội, gợi ý)","Nodes and edges (social networks, recommendations)"],["<b>Neo4j</b>, FlockDB","<b>Neo4j</b>, FlockDB"]]
+  ]}}
+]},
+{ id:"s4", q:"Q10–Q12", t:["Hadoop tổng quan","Hadoop overview"], blocks:[
+  {ul:[
+    [["Framework mã nguồn mở, viết bằng <b>Java</b>, lưu trữ và xử lý song song, phân tán trên <b>phần cứng phổ thông</b>.","Open-source framework written in <b>Java</b> for distributed, parallel storage and processing on <b>commodity hardware</b>."]],
+    [["Giải quyết 2 vấn đề: <b>lưu trữ (HDFS)</b> và <b>xử lý (MapReduce)</b>; thêm vấn đề đa dạng dữ liệu (lưu được có cấu trúc, bán cấu trúc, phi cấu trúc).","Solves 2 problems: <b>storage (HDFS)</b> and <b>processing (MapReduce)</b>; also variety (stores structured, semi-structured and unstructured data)."]],
+    [["Chịu lỗi, chi phí thấp, dễ mở rộng.","Fault-tolerant, low-cost, easy to scale."]]
+  ]},
+  {sub:["4 thành phần lõi","4 core components"]},
+  {table:{head:[["Thành phần","Component"],["Vai trò","Role"]], rows:[
+    [["<b>HDFS</b>","<b>HDFS</b>"],["Tầng lưu trữ: chia file thành block, sao chép lên các DataNode","Storage layer: splits files into blocks, replicates them on DataNodes"]],
+    [["<b>MapReduce</b>","<b>MapReduce</b>"],["Tầng xử lý: chia việc thành tác vụ map và reduce chạy song song","Processing layer: splits work into parallel map and reduce tasks"]],
+    [["<b>YARN</b>","<b>YARN</b>"],["Quản lý tài nguyên, lập lịch (ResourceManager + NodeManager)","Resource management & scheduling (ResourceManager + NodeManager)"]],
+    [["<b>Hadoop Common</b>","<b>Hadoop Common</b>"],["Thư viện, tiện ích Java dùng chung","Shared Java libraries and utilities"]]
+  ]}},
+  {sub:["Hệ sinh thái","Ecosystem"]},
+  {ul:[
+    [["<b>Hive</b>: truy vấn bằng HiveQL (giống SQL) · <b>Pig</b>: script luồng dữ liệu Pig Latin","<b>Hive</b>: query with SQL-like HiveQL · <b>Pig</b>: data-flow scripts in Pig Latin"]],
+    [["<b>HBase</b>: NoSQL hướng cột, đọc/ghi thời gian thực · <b>ZooKeeper</b>: điều phối, cấu hình, đồng bộ","<b>HBase</b>: column NoSQL, real-time read/write · <b>ZooKeeper</b>: coordination, configuration, sync"]],
+    [["Khác: Spark (xử lý trong bộ nhớ), Mahout / MLlib (ML), Solr / Lucene (tìm kiếm), Oozie (lập lịch job)","Others: Spark (in-memory), Mahout / MLlib (ML), Solr / Lucene (search), Oozie (job scheduling)"]]
+  ]}
+]},
+{ id:"s5", q:"Q13–Q18", hot:true, t:["HDFS — phần trọng tâm","HDFS — the core topic"], blocks:[
+  {ul:[
+    [["Dựa trên <b>Google File System</b>; block mặc định <b>128 MB</b>; kiến trúc master/slave.","Based on the <b>Google File System</b>; default block <b>128 MB</b>; master/slave architecture."]],
+    [["<b>3 đặc điểm:</b>","<b>3 key features:</b>"],[
+      ["<b>Chịu lỗi nhờ sao chép</b> (3 bản, trên nhiều node/rack).","<b>Fault tolerance via replication</b> (3 copies across nodes/racks)."],
+      ["<b>Mở rộng và lưu trữ phân tán</b> (thêm node, xử lý song song).","<b>Scalable, distributed storage</b> (add nodes, parallel processing)."],
+      ["<b>Thông lượng cao</b>, truy cập streaming, <b>ghi một lần – đọc nhiều lần</b>, đưa tính toán đến gần dữ liệu.","<b>High throughput</b>, streaming access, <b>write-once read-many</b>, computation moved to the data."]]]
+  ]},
+  {table:{head:[["",""],["NameNode (master)","NameNode (master)"],["DataNode (slave)","DataNode (slave)"]], rows:[
+    [["Lưu gì","Stores"],["<b>Metadata</b>: namespace, cây thư mục, vị trí block. <b>Không lưu dữ liệu thật</b>","<b>Metadata</b>: namespace, directory tree, block locations. <b>No actual data</b>"],["<b>Block dữ liệu thật</b> trên đĩa cục bộ","<b>Actual data blocks</b> on local disk"]],
+    [["Làm gì","Does"],["Mở/đóng/đổi tên file, quyết định block nào ở DataNode nào","Open/close/rename, decides which DataNode holds which block"],["Phục vụ đọc/ghi; tạo, xóa, sao chép block theo lệnh NameNode","Serves reads/writes; creates, deletes, replicates blocks on NameNode’s orders"]],
+    [["Liên lạc","Communication"],["Nhận heartbeat; sao chép lại block khi node hỏng","Receives heartbeats; re-replicates blocks when a node dies"],["Gửi <b>heartbeat</b> định kỳ","Sends periodic <b>heartbeats</b>"]]
+  ]}},
+  {ul:[
+    [["<b>Kiến trúc master–slave:</b> master chạy <b>NameNode + ResourceManager</b>; mỗi slave chạy <b>DataNode + NodeManager</b>; client nạp dữ liệu, gửi job, nhận kết quả.","<b>Master–slave cluster:</b> the master runs <b>NameNode + ResourceManager</b>; each slave runs <b>DataNode + NodeManager</b>; clients load data, submit jobs, collect results."]],
+    [["<b>Replication:</b> mặc định <b>3 bản</b>, đổi trong <code>hdfs-site.xml</code>; ít nhất 1 bản ở <b>rack khác</b>. Lợi ích: chịu lỗi, sẵn sàng cao, xử lý đồng thời.","<b>Replication:</b> default <b>3 copies</b>, set in <code>hdfs-site.xml</code>; at least one on <b>another rack</b>. Gives fault tolerance, high availability, concurrency."]],
+    [["<b>High Availability:</b> NameNode đơn lẻ là <b>SPOF</b> (điểm lỗi đơn) → chạy <b>Active NameNode + Standby NameNode</b> (Hadoop 2.0 / 3.0).","<b>High Availability:</b> a single NameNode is a <b>SPOF</b> (single point of failure) → run an <b>Active + Standby NameNode</b> (Hadoop 2.0 / 3.0)."],[
+      ["<b>Failover</b> = chuyển quyền sang hệ thống dự phòng khi hệ chính lỗi.","<b>Failover</b> = handing control to the standby when the primary fails."],
+      ["<b>Graceful</b>: quản trị viên chuyển thủ công (bảo trì). <b>Automatic</b>: tự động, không cần người — HA thực sự cần loại này.","<b>Graceful:</b> started manually by an admin (maintenance). <b>Automatic:</b> no human needed — true HA requires this."]]]
+  ]},
+  {sub:["Lệnh HDFS (tiền tố hadoop fs / hdfs dfs)","HDFS commands (prefix hadoop fs / hdfs dfs)"]},
+  {table:{head:[["Lệnh","Command"],["Tác dụng","Purpose"],["Ví dụ","Example"]], rows:[
+    [["<code>-ls</code>","<code>-ls</code>"],["Liệt kê file/thư mục","List files/directories"],["<code>hadoop fs -ls /user</code>","<code>hadoop fs -ls /user</code>"]],
+    [["<code>-mkdir</code>","<code>-mkdir</code>"],["Tạo thư mục","Create a directory"],["<code>hadoop fs -mkdir /user/input</code>","<code>hadoop fs -mkdir /user/input</code>"]],
+    [["<code>-copyFromLocal</code>","<code>-copyFromLocal</code>"],["Chép file từ máy cục bộ vào HDFS (giống <code>-put</code>)","Copy a local file into HDFS (like <code>-put</code>)"],["<code>hadoop fs -copyFromLocal f1.txt /user/input</code>","<code>hadoop fs -copyFromLocal f1.txt /user/input</code>"]],
+    [["<code>-cat</code>","<code>-cat</code>"],["In nội dung file ra màn hình","Print a file’s contents to stdout"],["<code>hadoop fs -cat /user/input/f1.txt</code>","<code>hadoop fs -cat /user/input/f1.txt</code>"]]
+  ]}}
+]},
+{ id:"s6", q:"Q19–Q21, Q27", hot:true, t:["MapReduce","MapReduce"], blocks:[
+  {sub:["4 bước","The 4 steps"]},
+  {ol:[
+    ["<b>Input split</b>: chia dữ liệu đầu vào thành các phần cố định, mỗi split cho một tác vụ map.","<b>Input split</b>: input is cut into fixed-size pieces, one map task per split."],
+    ["<b>Map</b>: xử lý từng bản ghi, sinh cặp khóa–giá trị trung gian, ví dụ <code>(từ, 1)</code>.","<b>Map</b>: processes each record and emits intermediate key–value pairs, e.g. <code>(word, 1)</code>."],
+    ["<b>Shuffle & Sort</b>: nhóm và sắp xếp theo khóa, chuyển từ mapper sang reducer.","<b>Shuffle & Sort</b>: group and sort by key, move data from mappers to reducers."],
+    ["<b>Reduce</b>: tổng hợp giá trị của từng khóa (ví dụ cộng dồn), ghi kết quả vào HDFS.","<b>Reduce</b>: aggregates each key’s values (e.g. sums) and writes the result to HDFS."]
+  ]},
+  {sub:["Shuffle & Sort chi tiết","Shuffle & Sort in detail"]},
+  {ul:[
+    [["<b>Shuffle</b> = chuyển kết quả trung gian mapper → reducer. <b>Sort</b> = sắp xếp theo khóa để reducer nhận đủ giá trị của cùng một khóa.","<b>Shuffle</b> = moving intermediate output mapper → reducer. <b>Sort</b> = ordering by key so each reducer gets all values for a key together."]],
+    [["Phía map: buffer <b>100 MB</b> (<code>io.sort.mb</code>) → đầy thì <b>spill</b> xuống đĩa → partition, sort, combiner → gộp thành 1 file.","Map side: <b>100 MB</b> buffer (<code>io.sort.mb</code>) → <b>spills</b> to disk when full → partition, sort, combiner → merged into one file."]],
+    [["Phía reduce: <b>copy</b> các partition về → <b>merge</b> tối đa <b>10 file</b>/lượt (<code>io.sort.factor</code>) → hàm reduce.","Reduce side: <b>copy</b> partitions over → <b>merge</b> up to <b>10 files</b> per pass (<code>io.sort.factor</code>) → reduce function."]]
+  ]},
+  {sub:["Vì sao song song quan trọng","Why parallelism matters"]},
+  {ul:[
+    [["Dữ liệu quá lớn để một máy xử lý tuần tự → chia job thành nhiều task chạy đồng thời.","Data is too big for one machine to process sequentially → the job is split into many concurrent tasks."]],
+    [["Mỗi task chạy <b>ngay trên node chứa dữ liệu</b> → ít truyền qua mạng → nhanh hơn (giờ → phút).","Each task runs <b>on the node holding the data</b> → little network traffic → much faster (hours → minutes)."]],
+    [["Thêm node là thêm sức xử lý; task lỗi chỉ cần chạy lại riêng task đó.","More nodes means more power; a failed task is simply re-run elsewhere."]]
+  ]},
+  {note:["<b>Hadoop Streaming</b> (từ bản <b>0.14.1</b>): viết mapper/reducer bằng <b>Python, Ruby, Perl, C++</b>, giao tiếp qua <b>STDIN/STDOUT</b>, không cần Java.","<b>Hadoop Streaming</b> (since <b>0.14.1</b>): write mappers/reducers in <b>Python, Ruby, Perl, C++</b>, talking over <b>STDIN/STDOUT</b>, no Java needed."]}
+]},
+{ id:"s7", q:"Q22–Q24", t:["Quản trị cluster","Cluster administration"], blocks:[
+  {ul:[
+    [["<code>start-dfs.sh</code>: khởi động <b>NameNode, Secondary NameNode, DataNode</b>.","<code>start-dfs.sh</code>: starts <b>NameNode, Secondary NameNode, DataNodes</b>."]],
+    [["<code>start-yarn.sh</code>: khởi động <b>ResourceManager, NodeManager</b>.","<code>start-yarn.sh</code>: starts <b>ResourceManager, NodeManagers</b>."]],
+    [["Nằm trong <code>sbin</code>, chạy trên master; dừng bằng <code>stop-dfs.sh</code> / <code>stop-yarn.sh</code>. <code>start-all.sh</code> đã lỗi thời. Kiểm tra bằng <code>jps</code>.","Located in <code>sbin</code>, run on the master; stop with <code>stop-dfs.sh</code> / <code>stop-yarn.sh</code>. <code>start-all.sh</code> is deprecated. Check with <code>jps</code>."]]
+  ]},
+  {note:["<b>Cẩn thận:</b> <code>hdfs namenode -format</code> xóa toàn bộ metadata → <b>dữ liệu HDFS coi như mất hết</b>. Chỉ chạy <b>một lần khi cài đặt</b>, và phải có bản sao lưu.","<b>Careful:</b> <code>hdfs namenode -format</code> wipes all metadata → <b>all HDFS data is effectively lost</b>. Run it <b>once at install time</b> only, with a backup."]},
+  {sub:["Thêm DataNode mới","Adding a new DataNode"]},
+  {ol:[
+    ["Cấu hình mạng (IP, netmask, hostname) và thêm vào <code>/etc/hosts</code> trên mọi máy.","Configure networking (IP, netmask, hostname) and add it to <code>/etc/hosts</code> on every machine."],
+    ["Tạo user <code>hadoop</code> và SSH không mật khẩu từ master (chép public key vào <code>authorized_keys</code>).","Create the <code>hadoop</code> user and password-less SSH from the master (copy its public key to <code>authorized_keys</code>)."],
+    ["Đặt hostname, cài và cấu hình Hadoop, thêm node vào file <code>slaves</code> / <code>workers</code> trên master.","Set the hostname, install and configure Hadoop, add the node to the master’s <code>slaves</code> / <code>workers</code> file."],
+    ["Chạy <code>hadoop-daemon.sh start datanode</code>, kiểm tra bằng <code>jps</code>.","Run <code>hadoop-daemon.sh start datanode</code>, verify with <code>jps</code>."]
+  ]}
+]},
+{ id:"s8", q:"Q25–Q30", t:["Kiểm thử & công cụ cấp cao","Testing & high-level tools"], blocks:[
+  {ul:[
+    [["<b>Unit test</b>: kiểm tra riêng từng module. Với MapReduce, test logic map/reduce <b>trong bộ nhớ</b>, không cần cluster → phát hiện lỗi sớm và rẻ.","<b>Unit testing</b>: checking each module in isolation. For MapReduce, map/reduce logic is tested <b>in memory</b> without a cluster → bugs found early and cheaply."]],
+    [["<b>MRUnit</b>: thư viện Java của <b>Cloudera</b>, dựa trên JUnit. <b>3 driver:</b> <code>MapDriver</code>, <code>ReduceDriver</code>, <code>MapReduceDriver</code>.","<b>MRUnit</b>: <b>Cloudera</b>’s Java library built on JUnit. <b>3 drivers:</b> <code>MapDriver</code>, <code>ReduceDriver</code>, <code>MapReduceDriver</code>."]]
+  ]},
+  {table:{head:[["",""],["Hive","Hive"],["Pig","Pig"],["ZooKeeper","ZooKeeper"]], rows:[
+    [["Nguồn gốc","Origin"],["<b>Facebook</b>","<b>Facebook</b>"],["<b>Yahoo</b>","<b>Yahoo</b>"],["Apache","Apache"]],
+    [["Là gì","What it is"],["Hạ tầng kho dữ liệu trên Hadoop, cho <b>OLAP</b> (không phải OLTP, không phải CSDL quan hệ)","Data-warehouse layer on Hadoop for <b>OLAP</b> (not OLTP, not a relational DB)"],["Nền tảng phân tích dạng <b>luồng dữ liệu</b>","Platform for <b>data-flow</b> analysis"],["Dịch vụ tập trung: cấu hình, đặt tên, đồng bộ, điều phối","Central service: configuration, naming, sync, coordination"]],
+    [["Ngôn ngữ / cấu trúc","Language / structure"],["<b>HiveQL</b> giống SQL → job MapReduce","SQL-like <b>HiveQL</b> → MapReduce jobs"],["<b>Pig Latin</b> → job MapReduce","<b>Pig Latin</b> → MapReduce jobs"],["Cây <b>znode</b> (như hệ thống file Linux)","Tree of <b>znodes</b> (like a Linux file system)"]],
+    [["Điểm cần nhớ","Remember"],["Thành phần: UI, <b>Metastore</b>, HiveQL engine, execution engine, HDFS/HBase","Parts: UI, <b>Metastore</b>, HiveQL engine, execution engine, HDFS/HBase"],["~<b>10 dòng Pig ≈ 200 dòng Java</b>, nhanh ~<b>16 lần</b>; join/filter/sort, tuple/bag/map, UDF","~<b>10 lines of Pig ≈ 200 lines of Java</b>, ~<b>16×</b> faster to develop; join/filter/sort, tuple/bag/map, UDFs"],["Hỗ trợ <b>automatic failover</b> NameNode; HBase, Kafka, SolrCloud dùng","Enables NameNode <b>automatic failover</b>; used by HBase, Kafka, SolrCloud"]]
+  ]}}
+]}
+];
+
+const NUMBERS = [
+  ["128 MB",["Kích thước block HDFS","HDFS block size"]],
+  ["3",["Số bản sao mặc định","Default replication factor"]],
+  ["100 MB",["Buffer map – io.sort.mb","Map buffer – io.sort.mb"]],
+  ["10",["File merge mỗi lượt – io.sort.factor","Files merged per pass – io.sort.factor"]],
+  ["0.14.1",["Hadoop Streaming ra đời","Hadoop Streaming introduced"]],
+  ["10 ≈ 200",["Dòng Pig ≈ dòng Java (~16×)","Pig lines ≈ Java lines (~16×)"]],
+  ["Facebook",["Tác giả Hive","Created Hive"]],
+  ["Yahoo",["Tác giả Pig","Created Pig"]],
+  ["Cloudera",["Tác giả MRUnit","Created MRUnit"]],
+  ["GFS",["HDFS dựa trên Google File System","HDFS is based on Google File System"]],
+  ["ACID / BASE",["RDBMS / NoSQL","RDBMS / NoSQL"]],
+  ["3V",["Volume · Velocity · Variety","Volume · Velocity · Variety"]]
+];
+const PRIORITY = [
+  ["<b>HDFS</b> (NameNode/DataNode, replication, HA/failover, master–slave) và <b>MapReduce</b> (4 bước, shuffle/sort) — chiếm nhiều câu nhất.","<b>HDFS</b> (NameNode/DataNode, replication, HA/failover, master–slave) and <b>MapReduce</b> (4 steps, shuffle/sort) — the most questions."],
+  ["Hai bảng so sánh <b>Warehouse / Mart / Lake</b> và <b>RDBMS / NoSQL</b>, cùng <b>4 loại NoSQL kèm ví dụ</b> — dạng “nêu 2 điểm khác biệt” rất hay ra.","The <b>Warehouse / Mart / Lake</b> and <b>RDBMS / NoSQL</b> comparisons, plus the <b>4 NoSQL types with examples</b> — “give two differences” is a favourite."],
+  ["<b>Thành phần Hadoop</b> và hệ sinh thái (Hive, Pig, ZooKeeper).","<b>Hadoop components</b> and the ecosystem (Hive, Pig, ZooKeeper)."],
+  ["<b>Lệnh & quản trị</b> (format, start-dfs/yarn, thêm node) và <b>MRUnit</b>.","<b>Commands & admin</b> (format, start-dfs/yarn, adding a node) and <b>MRUnit</b>."]
+];
+const UI = {
+  kicker:["Tóm tắt · 30 câu tự luận","Summary · 30 essay questions"],
+  title:["Tóm tắt tự luận Big Data","Big Data essay summary"],
+  learned:["Đã học","Learned"], toc:["Mục lục","Contents"], clear:["Bỏ đánh dấu","Clear marks"],
+  mark:["Đánh dấu đã học","Mark as learned"], marked:["✓ Đã học","✓ Learned"], hot:["Trọng tâm","Key topic"],
+  introBig:["8 chủ đề","8 topics"],
+  intro:["30 câu tự luận gom thành 8 chủ đề. <b>Hadoop, HDFS và MapReduce chiếm khoảng 60%</b> số câu — học kỹ nhất phần này. Mỗi câu nên trả lời theo khung <b>định nghĩa → cơ chế/thành phần → lợi ích → ví dụ</b>, khoảng 10 ý.",
+         "The 30 essay questions fall into 8 topics. <b>Hadoop, HDFS and MapReduce make up about 60%</b> of them — study these hardest. Answer each one as <b>definition → mechanism/components → benefits → example</b>, about 10 points."],
+  numbers:["Con số & tên cần thuộc","Numbers & names to memorise"],
+  priority:["Thứ tự ưu tiên khi ôn","Study priority"],
+  tip:["<b>Mẹo làm bài:</b> câu “so sánh” nên kẻ bảng hoặc chia theo tiêu chí (schema, giao dịch, mở rộng…); câu “nêu các bước” đánh số rõ ràng; luôn kèm ví dụ cụ thể (Redis, MongoDB, word count…).",
+       "<b>Exam tip:</b> for “compare” questions use a table or criteria (schema, transactions, scaling…); number the steps for “list the steps” questions; always add a concrete example (Redis, MongoDB, word count…)."]
+};
+
+const KEY="bigdata-summary-v1";
+let st={lang:"vi",done:{}};
+try{ const raw=localStorage.getItem(KEY); if(raw) st=Object.assign(st,JSON.parse(raw)); }catch(e){}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){} }
+const $=id=>document.getElementById(id);
+const bi=p=>`<span class="vi">${p[0]}</span><span class="en">${p[1]}</span>`;
+const L=p=>st.lang==="en"?p[1]:p[0];   // single-language text for attributes and header
+
+function ul(items){
+  return `<ul class="pts">${items.map(([p,kids])=>`<li>${bi(p)}${kids?`<ul>${kids.map(k=>`<li>${bi(k)}</li>`).join("")}</ul>`:""}</li>`).join("")}</ul>`;
+}
+function table(t){
+  return `<div class="tbl"><table><thead><tr>${t.head.map(h=>`<th>${bi(h)}</th>`).join("")}</tr></thead><tbody>${
+    t.rows.map(r=>`<tr><th scope="row">${bi(r[0])}</th>${r.slice(1).map(c=>`<td>${bi(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function block(b){
+  if(b.ul) return ul(b.ul);
+  if(b.ol) return `<ol class="steps">${b.ol.map(p=>`<li>${bi(p)}</li>`).join("")}</ol>`;
+  if(b.table) return table(b.table);
+  if(b.sub) return `<h3 class="sub">${bi(b.sub)}</h3>`;
+  if(b.note) return `<div class="note">${bi(b.note)}</div>`;
+  return "";
+}
+function render(){
+  document.body.dataset.lang=st.lang;
+  document.documentElement.lang = st.lang==="en"?"en":"vi";
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===st.lang)));
+  $("kicker").textContent=L(UI.kicker); $("title").textContent=L(UI.title); document.title=L(UI.title);
+  $("sLbl").textContent=L(UI.learned); $("tocTitle").textContent=L(UI.toc); $("btnClear").textContent=L(UI.clear);
+
+  let h=`<section class="card"><div class="intro"><div class="big">30<small>${bi(UI.introBig)}</small></div><p class="lead">${bi(UI.intro)}</p></div></section>`;
+  SECTIONS.forEach((s,i)=>{
+    const d=!!st.done[s.id];
+    h+=`<section class="card${d?" learned":""}" id="${s.id}"><div class="shead"><span class="snum">${i+1}</span><span class="tag">${s.q}</span>${s.hot?`<span class="tag hot">${bi(UI.hot)}</span>`:""}`
+      +`<button class="done" type="button" data-id="${s.id}" aria-pressed="${d}">${bi(d?UI.marked:UI.mark)}</button></div>`
+      +`<h2 class="stitle">${bi(s.t)}</h2>${s.blocks.map(block).join("")}</section>`;
+  });
+  h+=`<section class="card" id="numbers"><h2 class="stitle">${bi(UI.numbers)}</h2><div class="chips">${NUMBERS.map(([n,p])=>`<div class="chip"><b>${n}</b>${bi(p)}</div>`).join("")}</div></section>`;
+  h+=`<section class="card" id="priority"><h2 class="stitle">${bi(UI.priority)}</h2><ol class="steps">${PRIORITY.map(p=>`<li>${bi(p)}</li>`).join("")}</ol><div class="note">${bi(UI.tip)}</div></section>`;
+  $("content").innerHTML=h;
+  $("content").querySelectorAll(".done").forEach(b=>b.onclick=()=>{ st.done[b.dataset.id]=!st.done[b.dataset.id]; save(); render(); });
+
+  $("toc").innerHTML=SECTIONS.map((s,i)=>`<a href="#${s.id}" data-id="${s.id}" class="${st.done[s.id]?"learned":""}"><i><span>${i+1}</span></i>${bi(s.t)}</a>`).join("")
+    +`<a href="#numbers" data-id="numbers"><i>#</i>${bi(UI.numbers)}</a><a href="#priority" data-id="priority"><i>★</i>${bi(UI.priority)}</a>`;
+  const n=SECTIONS.filter(s=>st.done[s.id]).length;
+  $("sDone").textContent=`${n}/${SECTIONS.length}`; $("bar").style.width=(n/SECTIONS.length*100)+"%";
+  observe();
+}
+let io;
+function observe(){
+  if(io) io.disconnect();
+  if(!("IntersectionObserver" in window)) return;
+  io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ document.querySelectorAll(".toc a").forEach(a=>a.classList.toggle("cur",a.dataset.id===e.target.id)); } }); },{rootMargin:"-100px 0px -65% 0px"});
+  document.querySelectorAll("#content section[id]").forEach(s=>io.observe(s));
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ const y=window.scrollY; st.lang=b.dataset.lang; save(); render(); window.scrollTo({top:y}); });
+$("btnClear").onclick=()=>{ st.done={}; save(); render(); };
+render();
+</script>
+</body>
+</html>
