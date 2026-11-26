@@ -70,6 +70,11 @@ main{max-width:1120px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-ri
 .done[aria-pressed="true"]{color:#fff;background:var(--ok);border-color:var(--ok)}
 .card.learned{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 h2.stitle{margin:0 0 10px;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.35;text-wrap:balance}
+.qlist{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:13px}
+.qlist .ql{flex-basis:100%;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.qlist .qi{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px}
+.qlist .qi b{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-right:2px}
+body[data-lang="both"] .qlist .en{display:none}
 h3.sub{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
 
 ul.pts{margin:0;padding-left:20px}
@@ -156,10 +161,13 @@ const SECTIONS = [
       ["Dữ liệu chia thành <b>block</b>, rải lên nhiều node và được <b>sao chép (replicate)</b>.","Data is split into <b>blocks</b>, spread over many nodes and <b>replicated</b>."],
       ["Ưu điểm: xử lý song song, chịu lỗi, dễ mở rộng, sẵn sàng cao.","Benefits: parallel processing, fault tolerance, easy scaling, high availability."],
       ["Hai thành phần: <b>namespace</b> (trong suốt về vị trí) và <b>replication</b> (dư thừa).","Two components: <b>namespace</b> (location transparency) and <b>replication</b> (redundancy)."],
+      ["4 loại trong suốt: <b>cấu trúc</b> (không cần biết số server), <b>truy cập</b> (file cục bộ/từ xa dùng như nhau), <b>đặt tên</b> (tên không lộ vị trí), <b>sao chép</b> (ẩn các bản sao).","4 kinds of transparency: <b>structure</b> (no need to know server count), <b>access</b> (local/remote used the same way), <b>naming</b> (name reveals no location), <b>replication</b> (copies hidden)."],
       ["Nhược điểm: bảo mật kém hơn, có thể mất dữ liệu khi truyền qua mạng, xử lý CSDL phức tạp hơn.","Drawbacks: weaker security, possible data loss in transit, more complex database handling."]]],
     [["<b>Scalability:</b> khả năng tăng/giảm hiệu năng và chi phí theo nhu cầu.","<b>Scalability:</b> the ability to grow or shrink performance and cost as demand changes."],[
       ["Big Data tăng mạnh theo <b>3V: Volume, Velocity, Variety</b>, nên một máy chủ không gánh nổi.","Big Data grows fast in the <b>3Vs: Volume, Velocity, Variety</b>, so one server is quickly overwhelmed."],
-      ["Thêm/bớt node, rack hoặc tài nguyên cloud theo nhu cầu. Ví dụ: Hadoop mở rộng từ 1 lên hàng nghìn máy.","Add or release nodes, racks or cloud resources on demand. Example: Hadoop scales from one server to thousands."]]]
+      ["Thêm/bớt node, rack hoặc tài nguyên cloud theo nhu cầu. Ví dụ: Hadoop mở rộng từ 1 lên hàng nghìn máy.","Add or release nodes, racks or cloud resources on demand. Example: Hadoop scales from one server to thousands."],
+      ["<b>Chiều dọc</b>: thêm đĩa/nâng máy, cần dừng hệ thống. <b>Chiều ngang</b>: thêm node, không cần dừng — Hadoop ưu tiên cách này.","<b>Vertical</b>: add disks/upgrade, needs downtime. <b>Horizontal</b>: add nodes, no downtime — Hadoop’s preferred way."],
+      ["Xu hướng chuyển từ HPC (tốc độ thô) sang <b>HTC</b> (số tác vụ hoàn thành/đơn vị thời gian) vì hàng tỷ người dùng đồng thời.","The shift from HPC (raw speed) to <b>HTC</b> (tasks completed per unit time) driven by billions of concurrent users."]]]
   ]}
 ]},
 { id:"s2", q:"Q4–Q6", t:["Mô hình dữ liệu & kho dữ liệu","Data models & data stores"], blocks:[
@@ -167,7 +175,7 @@ const SECTIONS = [
     [["<b>Data model:</b> cách tổ chức và cấu trúc dữ liệu. Cơ bản gồm <b>entity</b> và <b>relationship</b>, rồi thêm thuộc tính, ràng buộc, khóa, cardinality.",
       "<b>Data model:</b> how data is organised and structured. At its simplest: <b>entities</b> and <b>relationships</b>, then attributes, constraints, keys and cardinality."]],
     [["Mô hình tốt mang lại 4 lợi ích: <b>hiệu năng, chi phí, hiệu quả, chất lượng</b>.","A good model brings 4 benefits: <b>performance, cost, efficiency, quality</b>."]],
-    [["Mô hình Big Data nên <b>mở và linh hoạt</b>, không khóa cứng schema.","A Big Data model should be <b>open and flexible</b>, not a rigid schema."]]
+    [["Mô hình Big Data nên <b>mở và linh hoạt</b>: “thiết kế hệ thống, không phải schema”, tập trung dữ liệu cốt lõi, có metadata tốt.","A Big Data model should be <b>open and flexible</b>: “design a system, not a schema”, focus on core data, keep good metadata."]]
   ]},
   {table:{head:[["","" ],["Data Warehouse","Data Warehouse"],["Data Mart","Data Mart"],["Data Lake","Data Lake"]], rows:[
     [["Phạm vi","Scope"],["Toàn tổ chức","Whole organisation"],["1 phòng ban / chủ đề","One department / subject"],["Toàn tổ chức","Whole organisation"]],
@@ -179,7 +187,11 @@ const SECTIONS = [
     [["<b>3 loại data mart:</b>","<b>3 types of data mart:</b>"],[
       ["<b>Phụ thuộc</b> (dependent): lấy dữ liệu từ data warehouse có sẵn.","<b>Dependent:</b> drawn from an existing data warehouse."],
       ["<b>Độc lập</b> (independent): lấy từ nguồn vận hành hoặc nguồn ngoài.","<b>Independent:</b> drawn from operational or external sources."],
-      ["<b>Lai</b> (hybrid): kết hợp cả hai.","<b>Hybrid:</b> combines both."]]]
+      ["<b>Lai</b> (hybrid): kết hợp cả hai.","<b>Hybrid:</b> combines both."]]],
+    [["<b>Ưu / nhược của data mart:</b>","<b>Data mart pros / cons:</b>"],[
+      ["Ưu: truy cập nhanh dữ liệu hay dùng, phản hồi nhanh, dễ và rẻ để xây.","Pros: fast access to frequent data, quick response, easy and cheap to build."],
+      ["Nhược: dễ tạo quá nhiều mart rời rạc, khó bảo trì, dữ liệu thiếu nhất quán, không phân tích được toàn công ty.","Cons: too many disparate marts, hard to maintain, inconsistent data, no company-wide analysis."]]],
+    [["<b>Thành phần thiết yếu của data lake:</b> di chuyển dữ liệu (nạp mọi nguồn), lưu trữ an toàn và lập danh mục, phân tích (Hadoop, Spark, Presto), machine learning.","<b>Essential data lake elements:</b> data movement (ingest any source), secure storage and cataloguing, analytics (Hadoop, Spark, Presto), machine learning."]]
   ]},
   {note:["<b>Rủi ro:</b> data lake không có danh mục, bảo mật và quản trị sẽ thành <b>data swamp</b> (đầm lầy dữ liệu).","<b>Risk:</b> a data lake without cataloguing, security and governance turns into a <b>data swamp</b>."]}
 ]},
@@ -187,7 +199,8 @@ const SECTIONS = [
   {ul:[
     [["<b>NoSQL</b> = “Not only SQL”: CSDL phi quan hệ, không cần schema cố định, theo <b>BASE</b> thay cho ACID.","<b>NoSQL</b> = “Not only SQL”: non-relational databases with no fixed schema, following <b>BASE</b> instead of ACID."]],
     [["Hữu ích cho Big Data vì RDBMS không xử lý tốt dữ liệu khổng lồ, tăng nhanh, không đồng nhất và rất đắt ở quy mô lớn.","Useful for Big Data because an RDBMS struggles with huge, fast-growing, heterogeneous data and becomes very expensive at scale."]],
-    [["Phân tán, <b>mở rộng chiều ngang</b>; ghi nối thêm (append), hợp với cơ chế <b>ghi một lần, đọc nhiều lần</b> của Hadoop.","Distributed and <b>horizontally scalable</b>; append-only writes fit Hadoop’s <b>write-once, read-many</b> model."]]
+    [["Phân tán, <b>mở rộng chiều ngang</b>; ghi nối thêm (append), hợp với cơ chế <b>ghi một lần, đọc nhiều lần</b> của Hadoop.","Distributed and <b>horizontally scalable</b>; append-only writes fit Hadoop’s <b>write-once, read-many</b> model."]],
+    [["Key-value, document, column-family là <b>aggregate-oriented</b>: dữ liệu được đọc/ghi theo từng khối (aggregate) thay vì tách thành nhiều hàng như mô hình quan hệ.","Key-value, document and column-family are <b>aggregate-oriented</b>: data is read/written as whole units (aggregates) instead of split into relational rows."]]
   ]},
   {table:{head:[["",""],["RDBMS","RDBMS"],["NoSQL","NoSQL"]], rows:[
     [["Schema","Schema"],["Bảng, cố định, dùng SQL","Tables, fixed, uses SQL"],["Linh hoạt / không cần schema","Flexible / schema-less"]],
@@ -207,7 +220,8 @@ const SECTIONS = [
   {ul:[
     [["Framework mã nguồn mở, viết bằng <b>Java</b>, lưu trữ và xử lý song song, phân tán trên <b>phần cứng phổ thông</b>.","Open-source framework written in <b>Java</b> for distributed, parallel storage and processing on <b>commodity hardware</b>."]],
     [["Giải quyết 2 vấn đề: <b>lưu trữ (HDFS)</b> và <b>xử lý (MapReduce)</b>; thêm vấn đề đa dạng dữ liệu (lưu được có cấu trúc, bán cấu trúc, phi cấu trúc).","Solves 2 problems: <b>storage (HDFS)</b> and <b>processing (MapReduce)</b>; also variety (stores structured, semi-structured and unstructured data)."]],
-    [["Chịu lỗi, chi phí thấp, dễ mở rộng.","Fault-tolerant, low-cost, easy to scale."]]
+    [["<b>Lợi ích:</b> chịu lỗi (resilience), mở rộng, chi phí thấp (mã nguồn mở, phần cứng rẻ), tốc độ, đa dạng dữ liệu (không cần schema trước).","<b>Benefits:</b> resilience, scalability, low cost (open source, cheap hardware), speed, data diversity (no upfront schema)."]],
+    [["<b>Hạn chế:</b> MapReduce kém với bài toán lặp/tương tác; thiếu lập trình viên Java; bảo mật phân mảnh (Kerberos giúp cải thiện); thiếu công cụ quản trị dữ liệu.","<b>Challenges:</b> MapReduce is poor for iterative/interactive tasks; Java skills gap; fragmented security (Kerberos helps); weak data-governance tools."]]
   ]},
   {sub:["4 thành phần lõi","4 core components"]},
   {table:{head:[["Thành phần","Component"],["Vai trò","Role"]], rows:[
@@ -220,12 +234,14 @@ const SECTIONS = [
   {ul:[
     [["<b>Hive</b>: truy vấn bằng HiveQL (giống SQL) · <b>Pig</b>: script luồng dữ liệu Pig Latin","<b>Hive</b>: query with SQL-like HiveQL · <b>Pig</b>: data-flow scripts in Pig Latin"]],
     [["<b>HBase</b>: NoSQL hướng cột, đọc/ghi thời gian thực · <b>ZooKeeper</b>: điều phối, cấu hình, đồng bộ","<b>HBase</b>: column NoSQL, real-time read/write · <b>ZooKeeper</b>: coordination, configuration, sync"]],
-    [["Khác: Spark (xử lý trong bộ nhớ), Mahout / MLlib (ML), Solr / Lucene (tìm kiếm), Oozie (lập lịch job)","Others: Spark (in-memory), Mahout / MLlib (ML), Solr / Lucene (search), Oozie (job scheduling)"]]
+    [["Khác: Spark (xử lý trong bộ nhớ), Mahout / MLlib (ML), Solr / Lucene (tìm kiếm), Avro (tuần tự hóa dữ liệu, do Doug Cutting tạo)","Others: Spark (in-memory), Mahout / MLlib (ML), Solr / Lucene (search), Avro (data serialisation, by Doug Cutting)"]],
+    [["<b>Oozie</b> (lập lịch job) có 2 loại: <b>workflow</b> (chạy tuần tự) và <b>coordinator</b> (kích hoạt khi có dữ liệu/sự kiện).","<b>Oozie</b> (job scheduling) has 2 kinds: <b>workflow</b> (sequential) and <b>coordinator</b> (triggered by data/events)."]]
   ]}
 ]},
 { id:"s5", q:"Q13–Q18", hot:true, t:["HDFS — phần trọng tâm","HDFS — the core topic"], blocks:[
   {ul:[
-    [["Dựa trên <b>Google File System</b>; block mặc định <b>128 MB</b>; kiến trúc master/slave.","Based on the <b>Google File System</b>; default block <b>128 MB</b>; master/slave architecture."]],
+    [["Dựa trên <b>Google File System</b>; block mặc định <b>128 MB</b> (tài liệu cũ ghi 64 MB); kiến trúc master/slave.","Based on the <b>Google File System</b>; default block <b>128 MB</b> (older texts: 64 MB); master/slave architecture."],[
+      ["Block cuối không độn đủ: file 129 MB → 2 block (128 MB + 1 MB). Block lớn giúp giảm thời gian seek, mỗi mapper xử lý 1 block.","The last block isn’t padded: a 129 MB file → 2 blocks (128 MB + 1 MB). Big blocks cut seek time; each mapper handles one block."]]],
     [["<b>3 đặc điểm:</b>","<b>3 key features:</b>"],[
       ["<b>Chịu lỗi nhờ sao chép</b> (3 bản, trên nhiều node/rack).","<b>Fault tolerance via replication</b> (3 copies across nodes/racks)."],
       ["<b>Mở rộng và lưu trữ phân tán</b> (thêm node, xử lý song song).","<b>Scalable, distributed storage</b> (add nodes, parallel processing)."],
@@ -241,14 +257,18 @@ const SECTIONS = [
     [["<b>Replication:</b> mặc định <b>3 bản</b>, đổi trong <code>hdfs-site.xml</code>; ít nhất 1 bản ở <b>rack khác</b>. Lợi ích: chịu lỗi, sẵn sàng cao, xử lý đồng thời.","<b>Replication:</b> default <b>3 copies</b>, set in <code>hdfs-site.xml</code>; at least one on <b>another rack</b>. Gives fault tolerance, high availability, concurrency."]],
     [["<b>High Availability:</b> NameNode đơn lẻ là <b>SPOF</b> (điểm lỗi đơn) → chạy <b>Active NameNode + Standby NameNode</b> (Hadoop 2.0 / 3.0).","<b>High Availability:</b> a single NameNode is a <b>SPOF</b> (single point of failure) → run an <b>Active + Standby NameNode</b> (Hadoop 2.0 / 3.0)."],[
       ["<b>Failover</b> = chuyển quyền sang hệ thống dự phòng khi hệ chính lỗi.","<b>Failover</b> = handing control to the standby when the primary fails."],
-      ["<b>Graceful</b>: quản trị viên chuyển thủ công (bảo trì). <b>Automatic</b>: tự động, không cần người — HA thực sự cần loại này.","<b>Graceful:</b> started manually by an admin (maintenance). <b>Automatic:</b> no human needed — true HA requires this."]]]
+      ["<b>Graceful</b>: quản trị viên chuyển thủ công (bảo trì). <b>Automatic</b>: tự động, không cần người — HA thực sự cần loại này.","<b>Graceful:</b> started manually by an admin (maintenance). <b>Automatic:</b> no human needed — true HA requires this."]]],
+    [["<b>Secondary NameNode ≠ dự phòng:</b> nó chỉ tạo checkpoint (gộp file edits vào fsimage), không thay thế được NameNode khi hỏng.","<b>Secondary NameNode ≠ standby:</b> it only makes checkpoints (merges edits into fsimage) and cannot take over when the NameNode fails."]],
+    [["<b>Luồng đọc/ghi:</b> client hỏi NameNode → nhận danh sách DataNode → đọc/ghi trực tiếp với DataNode; khi ghi, DataNode chép tiếp block cho đủ 3 bản.","<b>Read/write path:</b> client asks the NameNode → gets a DataNode list → reads/writes directly with DataNodes; on write, DataNodes forward the block until there are 3 copies."]]
   ]},
   {sub:["Lệnh HDFS (tiền tố hadoop fs / hdfs dfs)","HDFS commands (prefix hadoop fs / hdfs dfs)"]},
   {table:{head:[["Lệnh","Command"],["Tác dụng","Purpose"],["Ví dụ","Example"]], rows:[
     [["<code>-ls</code>","<code>-ls</code>"],["Liệt kê file/thư mục","List files/directories"],["<code>hadoop fs -ls /user</code>","<code>hadoop fs -ls /user</code>"]],
     [["<code>-mkdir</code>","<code>-mkdir</code>"],["Tạo thư mục","Create a directory"],["<code>hadoop fs -mkdir /user/input</code>","<code>hadoop fs -mkdir /user/input</code>"]],
     [["<code>-copyFromLocal</code>","<code>-copyFromLocal</code>"],["Chép file từ máy cục bộ vào HDFS (giống <code>-put</code>)","Copy a local file into HDFS (like <code>-put</code>)"],["<code>hadoop fs -copyFromLocal f1.txt /user/input</code>","<code>hadoop fs -copyFromLocal f1.txt /user/input</code>"]],
-    [["<code>-cat</code>","<code>-cat</code>"],["In nội dung file ra màn hình","Print a file’s contents to stdout"],["<code>hadoop fs -cat /user/input/f1.txt</code>","<code>hadoop fs -cat /user/input/f1.txt</code>"]]
+    [["<code>-cat</code>","<code>-cat</code>"],["In nội dung file ra màn hình","Print a file’s contents to stdout"],["<code>hadoop fs -cat /user/input/f1.txt</code>","<code>hadoop fs -cat /user/input/f1.txt</code>"]],
+    [["<code>-copyToLocal</code> / <code>-get</code>","<code>-copyToLocal</code> / <code>-get</code>"],["Chép từ HDFS về máy cục bộ","Copy from HDFS to local"],["<code>hadoop fs -get /user/output/ /home/</code>","<code>hadoop fs -get /user/output/ /home/</code>"]],
+    [["<code>-touchz</code>, <code>-cp</code>, <code>-mv</code>, <code>-du</code>","<code>-touchz</code>, <code>-cp</code>, <code>-mv</code>, <code>-du</code>"],["Tạo file rỗng, chép, di chuyển trong HDFS, xem dung lượng","Create empty file, copy, move within HDFS, show space used"],["<code>jps</code>: kiểm tra các daemon đang chạy","<code>jps</code>: check running daemons"]]
   ]}}
 ]},
 { id:"s6", q:"Q19–Q21, Q27", hot:true, t:["MapReduce","MapReduce"], blocks:[
@@ -263,15 +283,18 @@ const SECTIONS = [
   {ul:[
     [["<b>Shuffle</b> = chuyển kết quả trung gian mapper → reducer. <b>Sort</b> = sắp xếp theo khóa để reducer nhận đủ giá trị của cùng một khóa.","<b>Shuffle</b> = moving intermediate output mapper → reducer. <b>Sort</b> = ordering by key so each reducer gets all values for a key together."]],
     [["Phía map: buffer <b>100 MB</b> (<code>io.sort.mb</code>) → đầy thì <b>spill</b> xuống đĩa → partition, sort, combiner → gộp thành 1 file.","Map side: <b>100 MB</b> buffer (<code>io.sort.mb</code>) → <b>spills</b> to disk when full → partition, sort, combiner → merged into one file."]],
-    [["Phía reduce: <b>copy</b> các partition về → <b>merge</b> tối đa <b>10 file</b>/lượt (<code>io.sort.factor</code>) → hàm reduce.","Reduce side: <b>copy</b> partitions over → <b>merge</b> up to <b>10 files</b> per pass (<code>io.sort.factor</code>) → reduce function."]]
+    [["Phía reduce: <b>copy</b> các partition về → <b>merge</b> tối đa <b>10 file</b>/lượt (<code>io.sort.factor</code>) → hàm reduce.","Reduce side: <b>copy</b> partitions over → <b>merge</b> up to <b>10 files</b> per pass (<code>io.sort.factor</code>) → reduce function."]],
+    [["<b>Combiner</b> (semi-reducer, tùy chọn): gộp sơ bộ kết quả map cùng khóa để giảm dữ liệu truyền đi. <b>Partitioner</b>: chia khóa theo hash, số partition = số reducer.","<b>Combiner</b> (optional semi-reducer): pre-aggregates map output with the same key to cut transfer. <b>Partitioner</b>: splits keys by hash; partitions = number of reducers."]],
+    [["Kết quả map ghi xuống <b>đĩa cục bộ</b>, chỉ kết quả reduce mới ghi vào <b>HDFS</b>. Job <b>map-only</b>: không có reducer, đầu ra map là kết quả cuối.","Map output goes to <b>local disk</b>; only reduce output goes to <b>HDFS</b>. A <b>map-only</b> job has no reducer; map output is final."]]
   ]},
   {sub:["Vì sao song song quan trọng","Why parallelism matters"]},
   {ul:[
     [["Dữ liệu quá lớn để một máy xử lý tuần tự → chia job thành nhiều task chạy đồng thời.","Data is too big for one machine to process sequentially → the job is split into many concurrent tasks."]],
     [["Mỗi task chạy <b>ngay trên node chứa dữ liệu</b> → ít truyền qua mạng → nhanh hơn (giờ → phút).","Each task runs <b>on the node holding the data</b> → little network traffic → much faster (hours → minutes)."]],
-    [["Thêm node là thêm sức xử lý; task lỗi chỉ cần chạy lại riêng task đó.","More nodes means more power; a failed task is simply re-run elsewhere."]]
+    [["Thêm node là thêm sức xử lý; task lỗi chỉ cần chạy lại riêng task đó.","More nodes means more power; a failed task is simply re-run elsewhere."]],
+    [["Giới hạn: các node chỉ trao đổi qua shuffle/sort nên thuật toán lặp nhiều vòng chạy kém hiệu quả.","Limit: nodes only talk through shuffle/sort, so iterative algorithms are inefficient."]]
   ]},
-  {note:["<b>Hadoop Streaming</b> (từ bản <b>0.14.1</b>): viết mapper/reducer bằng <b>Python, Ruby, Perl, C++</b>, giao tiếp qua <b>STDIN/STDOUT</b>, không cần Java.","<b>Hadoop Streaming</b> (since <b>0.14.1</b>): write mappers/reducers in <b>Python, Ruby, Perl, C++</b>, talking over <b>STDIN/STDOUT</b>, no Java needed."]}
+  {note:["<b>Hadoop Streaming</b> (từ bản <b>0.14.1</b>): viết mapper/reducer bằng <b>Python, Ruby, Perl, C++</b>. Mapper/reducer chạy như tiến trình ngoài: Hadoop gửi cặp khóa–giá trị qua <b>STDIN</b>, nhận kết quả qua <b>STDOUT</b>, không cần Java.","<b>Hadoop Streaming</b> (since <b>0.14.1</b>): write mappers/reducers in <b>Python, Ruby, Perl, C++</b>. They run as external processes: Hadoop sends key–value pairs via <b>STDIN</b> and reads results from <b>STDOUT</b>, no Java needed."]}
 ]},
 { id:"s7", q:"Q22–Q24", t:["Quản trị cluster","Cluster administration"], blocks:[
   {ul:[
@@ -279,19 +302,23 @@ const SECTIONS = [
     [["<code>start-yarn.sh</code>: khởi động <b>ResourceManager, NodeManager</b>.","<code>start-yarn.sh</code>: starts <b>ResourceManager, NodeManagers</b>."]],
     [["Nằm trong <code>sbin</code>, chạy trên master; dừng bằng <code>stop-dfs.sh</code> / <code>stop-yarn.sh</code>. <code>start-all.sh</code> đã lỗi thời. Kiểm tra bằng <code>jps</code>.","Located in <code>sbin</code>, run on the master; stop with <code>stop-dfs.sh</code> / <code>stop-yarn.sh</code>. <code>start-all.sh</code> is deprecated. Check with <code>jps</code>."]]
   ]},
-  {note:["<b>Cẩn thận:</b> <code>hdfs namenode -format</code> xóa toàn bộ metadata → <b>dữ liệu HDFS coi như mất hết</b>. Chỉ chạy <b>một lần khi cài đặt</b>, và phải có bản sao lưu.","<b>Careful:</b> <code>hdfs namenode -format</code> wipes all metadata → <b>all HDFS data is effectively lost</b>. Run it <b>once at install time</b> only, with a backup."]},
+  {note:["<b>Cẩn thận:</b> <code>hdfs namenode -format</code> xóa toàn bộ metadata (thư mục <code>dfs.namenode.name.dir</code>) → <b>dữ liệu HDFS coi như mất hết</b>; tạo clusterID mới nên DataNode cũ không kết nối được. Chỉ chạy <b>một lần khi cài đặt</b>, và phải có bản sao lưu.","<b>Careful:</b> <code>hdfs namenode -format</code> wipes all metadata (the <code>dfs.namenode.name.dir</code> directory) → <b>all HDFS data is effectively lost</b>; a new clusterID means old DataNodes can’t connect. Run it <b>once at install time</b> only, with a backup."]},
   {sub:["Thêm DataNode mới","Adding a new DataNode"]},
   {ol:[
     ["Cấu hình mạng (IP, netmask, hostname) và thêm vào <code>/etc/hosts</code> trên mọi máy.","Configure networking (IP, netmask, hostname) and add it to <code>/etc/hosts</code> on every machine."],
     ["Tạo user <code>hadoop</code> và SSH không mật khẩu từ master (chép public key vào <code>authorized_keys</code>).","Create the <code>hadoop</code> user and password-less SSH from the master (copy its public key to <code>authorized_keys</code>)."],
     ["Đặt hostname, cài và cấu hình Hadoop, thêm node vào file <code>slaves</code> / <code>workers</code> trên master.","Set the hostname, install and configure Hadoop, add the node to the master’s <code>slaves</code> / <code>workers</code> file."],
     ["Chạy <code>hadoop-daemon.sh start datanode</code>, kiểm tra bằng <code>jps</code>.","Run <code>hadoop-daemon.sh start datanode</code>, verify with <code>jps</code>."]
+  ]},
+  {ul:[
+    [["<b>Gỡ node (decommission):</b> thêm <code>dfs.hosts.exclude</code> vào <code>hdfs-site.xml</code>, ghi tên node vào file exclude, chạy <code>hdfs dfsadmin -refreshNodes</code>; NameNode chép hết block sang node khác rồi mới cho tắt.","<b>Removing a node (decommission):</b> add <code>dfs.hosts.exclude</code> to <code>hdfs-site.xml</code>, list the node in the exclude file, run <code>hdfs dfsadmin -refreshNodes</code>; the NameNode copies its blocks elsewhere before it is shut down."]]
   ]}
 ]},
 { id:"s8", q:"Q25–Q30", t:["Kiểm thử & công cụ cấp cao","Testing & high-level tools"], blocks:[
   {ul:[
     [["<b>Unit test</b>: kiểm tra riêng từng module. Với MapReduce, test logic map/reduce <b>trong bộ nhớ</b>, không cần cluster → phát hiện lỗi sớm và rẻ.","<b>Unit testing</b>: checking each module in isolation. For MapReduce, map/reduce logic is tested <b>in memory</b> without a cluster → bugs found early and cheaply."]],
-    [["<b>MRUnit</b>: thư viện Java của <b>Cloudera</b>, dựa trên JUnit. <b>3 driver:</b> <code>MapDriver</code>, <code>ReduceDriver</code>, <code>MapReduceDriver</code>.","<b>MRUnit</b>: <b>Cloudera</b>’s Java library built on JUnit. <b>3 drivers:</b> <code>MapDriver</code>, <code>ReduceDriver</code>, <code>MapReduceDriver</code>."]]
+    [["<b>MRUnit</b>: thư viện Java của <b>Cloudera</b>, dựa trên JUnit (“test a little, code a little”), bổ sung chứ không thay JUnit.","<b>MRUnit</b>: <b>Cloudera</b>’s Java library built on JUnit (“test a little, code a little”); it complements, not replaces, JUnit."],[
+      ["<code>MapDriver</code> gọi <code>map()</code>; <code>ReduceDriver</code> gọi <code>reduce()</code>; <code>MapReduceDriver</code> chạy map → shuffle trong bộ nhớ → reduce.","<code>MapDriver</code> calls <code>map()</code>; <code>ReduceDriver</code> calls <code>reduce()</code>; <code>MapReduceDriver</code> runs map → in-memory shuffle → reduce."]]]
   ]},
   {table:{head:[["",""],["Hive","Hive"],["Pig","Pig"],["ZooKeeper","ZooKeeper"]], rows:[
     [["Nguồn gốc","Origin"],["<b>Facebook</b>","<b>Facebook</b>"],["<b>Yahoo</b>","<b>Yahoo</b>"],["Apache","Apache"]],
@@ -302,6 +329,17 @@ const SECTIONS = [
 ]}
 ];
 
+/* Questions covered by each topic: [number, Vietnamese, English] */
+const QLIST = {
+  s1:[[1,"File system là gì, mục đích?","What is a file system, its purpose?"],[2,"DFS là gì, khác file system truyền thống?","What is a DFS, how does it differ?"],[3,"Vì sao scalable computing quan trọng?","Why does scalable computing matter?"]],
+  s2:[[4,"Data model và vì sao cần mô hình hóa?","Data model and why model data?"],[5,"Data mart khác data warehouse?","Data mart vs data warehouse?"],[6,"Data lake và 2 khác biệt với warehouse?","Data lake and 2 differences from a warehouse?"]],
+  s3:[[7,"NoSQL là gì, vì sao hữu ích?","What is NoSQL, why useful?"],[8,"2 khác biệt RDBMS và NoSQL?","2 differences RDBMS vs NoSQL?"],[9,"4 loại NoSQL kèm ví dụ?","4 NoSQL types with examples?"]],
+  s4:[[10,"Hadoop là gì, giải quyết vấn đề gì?","What is Hadoop, what does it solve?"],[11,"4 thành phần lõi của Hadoop?","Hadoop’s 4 core components?"],[12,"4 thành phần hệ sinh thái?","4 ecosystem components?"]],
+  s5:[[13,"HDFS và 3 đặc điểm?","HDFS and its 3 features?"],[14,"Vai trò NameNode và DataNode?","Roles of NameNode and DataNode?"],[15,"Lệnh -ls, -mkdir, -copyFromLocal, -cat?","Commands -ls, -mkdir, -copyFromLocal, -cat?"],[16,"Kiến trúc master–slave?","Master–slave architecture?"],[17,"Replication là gì, vì sao quan trọng?","What is replication, why important?"],[18,"High Availability và failover?","High Availability and failover?"]],
+  s6:[[19,"4 bước MapReduce?","The 4 MapReduce steps?"],[20,"Hadoop Streaming?","Hadoop Streaming?"],[21,"Vì sao cần xử lý song song?","Why parallel processing?"],[27,"Shuffle và Sort?","Shuffle and Sort?"]],
+  s7:[[22,"start-dfs.sh và start-yarn.sh?","start-dfs.sh and start-yarn.sh?"],[23,"Format NameNode, vì sao cẩn thận?","Formatting the NameNode, why careful?"],[24,"4 bước thêm DataNode?","4 steps to add a DataNode?"]],
+  s8:[[25,"Unit testing với MapReduce?","Unit testing for MapReduce?"],[26,"MRUnit và 3 driver?","MRUnit and its 3 drivers?"],[28,"Hive và HiveQL?","Hive and HiveQL?"],[29,"Pig và Pig Latin?","Pig and Pig Latin?"],[30,"ZooKeeper và vai trò?","ZooKeeper and its role?"]]
+};
 const NUMBERS = [
   ["128 MB",["Kích thước block HDFS","HDFS block size"]],
   ["3",["Số bản sao mặc định","Default replication factor"]],
@@ -314,7 +352,11 @@ const NUMBERS = [
   ["Cloudera",["Tác giả MRUnit","Created MRUnit"]],
   ["GFS",["HDFS dựa trên Google File System","HDFS is based on Google File System"]],
   ["ACID / BASE",["RDBMS / NoSQL","RDBMS / NoSQL"]],
-  ["3V",["Volume · Velocity · Variety","Volume · Velocity · Variety"]]
+  ["3V",["Volume · Velocity · Variety","Volume · Velocity · Variety"]],
+  ["129 MB → 2",["Block 128 MB + block 1 MB (không độn)","A 128 MB block + a 1 MB block (no padding)"]],
+  ["2.0 / 3.0",["Hadoop 2.0: nhiều NameNode · 3.0: standby node","Hadoop 2.0: multiple NameNodes · 3.0: standby nodes"]],
+  ["2008",["Cassandra (Facebook) mã nguồn mở","Cassandra (Facebook) open-sourced"]],
+  ["4 KB",["Block hệ điều hành thường (so với 128 MB của HDFS)","Typical OS block (vs HDFS’s 128 MB)"]]
 ];
 const PRIORITY = [
   ["<b>HDFS</b> (NameNode/DataNode, replication, HA/failover, master–slave) và <b>MapReduce</b> (4 bước, shuffle/sort) — chiếm nhiều câu nhất.","<b>HDFS</b> (NameNode/DataNode, replication, HA/failover, master–slave) and <b>MapReduce</b> (4 steps, shuffle/sort) — the most questions."],
@@ -327,7 +369,7 @@ const UI = {
   title:["Tóm tắt tự luận Big Data","Big Data essay summary"],
   learned:["Đã học","Learned"], toc:["Mục lục","Contents"], clear:["Bỏ đánh dấu","Clear marks"],
   mark:["Đánh dấu đã học","Mark as learned"], marked:["✓ Đã học","✓ Learned"], hot:["Trọng tâm","Key topic"],
-  introBig:["8 chủ đề","8 topics"],
+  introBig:["8 chủ đề","8 topics"], qs:["Câu hỏi trong chủ đề","Questions in this topic"],
   intro:["30 câu tự luận gom thành 8 chủ đề. <b>Hadoop, HDFS và MapReduce chiếm khoảng 60%</b> số câu — học kỹ nhất phần này. Mỗi câu nên trả lời theo khung <b>định nghĩa → cơ chế/thành phần → lợi ích → ví dụ</b>, khoảng 10 ý.",
          "The 30 essay questions fall into 8 topics. <b>Hadoop, HDFS and MapReduce make up about 60%</b> of them — study these hardest. Answer each one as <b>definition → mechanism/components → benefits → example</b>, about 10 points."],
   numbers:["Con số & tên cần thuộc","Numbers & names to memorise"],
@@ -371,7 +413,9 @@ function render(){
     const d=!!st.done[s.id];
     h+=`<section class="card${d?" learned":""}" id="${s.id}"><div class="shead"><span class="snum">${i+1}</span><span class="tag">${s.q}</span>${s.hot?`<span class="tag hot">${bi(UI.hot)}</span>`:""}`
       +`<button class="done" type="button" data-id="${s.id}" aria-pressed="${d}">${bi(d?UI.marked:UI.mark)}</button></div>`
-      +`<h2 class="stitle">${bi(s.t)}</h2>${s.blocks.map(block).join("")}</section>`;
+      +`<h2 class="stitle">${bi(s.t)}</h2>`
+      +(QLIST[s.id]?`<div class="qlist"><span class="ql">${bi(UI.qs)}</span>${QLIST[s.id].map(([n,v,e])=>`<span class="qi"><b>Q${n}</b> ${bi([v,e])}</span>`).join("")}</div>`:"")
+      +`${s.blocks.map(block).join("")}</section>`;
   });
   h+=`<section class="card" id="numbers"><h2 class="stitle">${bi(UI.numbers)}</h2><div class="chips">${NUMBERS.map(([n,p])=>`<div class="chip"><b>${n}</b>${bi(p)}</div>`).join("")}</div></section>`;
   h+=`<section class="card" id="priority"><h2 class="stitle">${bi(UI.priority)}</h2><ol class="steps">${PRIORITY.map(p=>`<li>${bi(p)}</li>`).join("")}</ol><div class="note">${bi(UI.tip)}</div></section>`;
