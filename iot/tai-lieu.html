@@ -240,8 +240,19 @@ document.addEventListener("keydown", e => {
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f"){ e.preventDefault(); $("q").focus(); $("q").select(); }
 });
 
+/* Deep link: tai-lieu.html#c3-54 opens slide Chương 3 at page 54 (used by the quiz explanations). */
+function fromHash(){
+  const m = location.hash.match(/^#([a-z0-9]+)-(\d+)$/);
+  if(!m || !DOCS.some(d => d.id === m[1])) return false;
+  const id = m[1], page = +m[2];
+  st.pages[id] = page; save();
+  if(cur && cur.id === id && viewer.pdfDocument) viewer.currentPageNumber = Math.min(page, viewer.pagesCount);
+  else openDoc(id);
+  return true;
+}
+window.addEventListener("hashchange", fromHash);
 renderList();
-openDoc(st.doc);
+if(!fromHash()) openDoc(st.doc);
 </script>
 </body>
 </html>
